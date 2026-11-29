@@ -10,18 +10,9 @@ export const useLogin = () => {
   
   return useMutation<LoginResponse, ApiException, LoginData>({
     mutationFn: loginUser,
+    // The auth cookie is set by the backend (httpOnly); we only keep the user profile
     onSuccess: (data) => {
-      console.log('Login successful - Full response:', data);
-      console.log('User data:', data.user);
-      console.log('Token:', data.token);
-      
-      // Cookie is automatically set by backend (httpOnly)
-      // Store user in Redux and localStorage
-      console.log('Dispatching setUser with:', data.user);
       dispatch(setUser(data.user));
-    },
-    onError: (error) => {
-      console.error('Login failed:', error.message);
     },
   });
 };

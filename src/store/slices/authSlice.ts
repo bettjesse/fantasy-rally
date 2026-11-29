@@ -22,25 +22,20 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action: PayloadAction<User>) => {
-      console.log('Redux setUser action - Payload:', action.payload);
       state.user = action.payload;
       state.isAuthenticated = true;
       localStorage.setItem('user', JSON.stringify(action.payload));
-      console.log('Redux setUser - Updated state:', { user: state.user, isAuthenticated: state.isAuthenticated });
     },
     logout: (state) => {
-      console.log('Redux logout action');
       state.user = null;
       state.isAuthenticated = false;
       localStorage.removeItem('user');
     },
     loadUserFromStorage: (state) => {
       const storedUser = localStorage.getItem('user');
-      console.log('Redux loadUserFromStorage - Found in localStorage:', storedUser);
       if (storedUser) {
         state.user = JSON.parse(storedUser);
         state.isAuthenticated = true;
-        console.log('Redux loadUserFromStorage - Loaded user:', state.user);
       }
     },
   },
