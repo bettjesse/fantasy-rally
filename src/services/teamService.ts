@@ -59,7 +59,7 @@ export interface CreateTeamInput {
 
 // API Functions
 export const getRallies = async (): Promise<Rally[]> => {
-  const response = await apiRequest<Rally[] | { rallies: Rally[] }>('/rallies', {
+  const response = await apiRequest<Rally[] | { rallies: Rally[] }>('/api/rallies', {
     method: 'GET',
   });
   // Handle both array and wrapped object response
@@ -67,7 +67,7 @@ export const getRallies = async (): Promise<Rally[]> => {
 };
 
 export const getDrivers = async (): Promise<Driver[]> => {
-  const response = await apiRequest<Driver[] | { drivers: Driver[] }>('/drivers', {
+  const response = await apiRequest<Driver[] | { drivers: Driver[] }>('/api/drivers', {
     method: 'GET',
   });
   // Handle both array and wrapped object response
@@ -75,7 +75,7 @@ export const getDrivers = async (): Promise<Driver[]> => {
 };
 
 export const getManufacturers = async (): Promise<Manufacturer[]> => {
-  const response = await apiRequest<Manufacturer[] | { manufacturers: Manufacturer[] }>('/manufacturers', {
+  const response = await apiRequest<Manufacturer[] | { manufacturers: Manufacturer[] }>('/api/manufacturers', {
     method: 'GET',
   });
   // Handle both array and wrapped object response
