@@ -1,23 +1,25 @@
-import { apiRequest } from './api';
+import { apiRequest, ApiException } from './api';
 
-// Types
 export interface Rally {
   id: number;
+  season: number;
+  round: number;
   name: string;
-  location: string;
+  country: string;
   start_date: string;
   end_date: string;
-  status: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Driver {
   id: number;
   name: string;
+  nationality: string;
+  manufacturer_id: number | null;
   team: string;
   price: number;
-  nationality?: string;
-  manufacturer_id?: number;
-  points?: number;
+  confirmed: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -25,9 +27,17 @@ export interface Driver {
 export interface Manufacturer {
   id: number;
   name: string;
+  car: string;
   price: number;
+  confirmed: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface TeamDriver {
+  team_id: number;
+  driver_id: number;
+  driver: Driver;
 }
 
 export interface Team {
@@ -42,63 +52,71 @@ export interface Team {
   updated_at: string;
 }
 
-export interface TeamDriver {
-  team_id: number;
-  driver_id: number;
-  driver: Driver;
-  created_at: string;
-  is_starter?: boolean;
-  is_captain?: boolean;
-}
-
-export interface CreateTeamInput {
-  rally_id: number;
+export interface TeamSelection {
   manufacturer_id: number;
   driver_ids: number[];
 }
 
-// API Functions
+export interface CreateTeamInput extends TeamSelection {
+  rally_id: number;
+}
+
 export const getRallies = async (): Promise<Rally[]> => {
-  const response = await apiRequest<Rally[] | { rallies: Rally[] }>('/api/rallies', {
-    method: 'GET',
-  });
-  // Handle both array and wrapped object response
-  return Array.isArray(response) ? response : response.rallies || [];
+  const { rallies } = await apiRequest<{ rallies: Rally[] }>('/api/rallies');
+  return rallies ?? [];
+};
+
+export const getRally = async (id: number): Promise<Rally> => {
+  const { rally } = await apiRequest<{ rally: Rally }>(`/api/rallies/${id}`);
+  return rally;
 };
 
 export const getDrivers = async (): Promise<Driver[]> => {
-  const response = await apiRequest<Driver[] | { drivers: Driver[] }>('/api/drivers', {
-    method: 'GET',
-  });
-  // Handle both array and wrapped object response
-  return Array.isArray(response) ? response : response.drivers || [];
+  const { drivers } = await apiRequest<{ drivers: Driver[] }>('/api/drivers');
+  return drivers ?? [];
 };
 
 export const getManufacturers = async (): Promise<Manufacturer[]> => {
-  const response = await apiRequest<Manufacturer[] | { manufacturers: Manufacturer[] }>('/api/manufacturers', {
-    method: 'GET',
-  });
-  // Handle both array and wrapped object response
-  return Array.isArray(response) ? response : response.manufacturers || [];
+  const { manufacturers } = await apiRequest<{ manufacturers: Manufacturer[] }>('/api/manufacturers');
+  return manufacturers ?? [];
 };
 
-export const createTeam = async (data: CreateTeamInput): Promise<{ message: string; team: Team }> => {
-  return apiRequest<{ message: string; team: Team }>('/api/teams', {
+export const createTeam = async (data: CreateTeamInput): Promise<Team> => {
+  const { team } = await apiRequest<{ team: Team }>('/api/teams', {
     method: 'POST',
     body: JSON.stringify(data),
   });
+  return team;
 };
 
-export const getUserTeam = async (rallyId: number): Promise<{ team: Team }> => {
-  return apiRequest<{ team: Team }>(`/api/teams/rally/${rallyId}`, {
-    method: 'GET',
+export const updateTeam = async (rallyId: number, data: TeamSelection): Promise<Team> => {
+  const { team } = await apiRequest<{ team: Team }>(`/api/teams/rally/${rallyId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
   });
+  return team;
+};
+
+/** Returns null when the user has no team for the rally yet. */
+export const getUserTeam = async (rallyId: number): Promise<Team | null> => {
+  try {
+    const { team } = await apiRequest<{ team: Team }>(`/api/teams/rally/${rallyId}`);
+    return team;
+  } catch (error) {
+    if (error instanceof ApiException && error.status === 404) return null;
+    throw error;
+  }
 };
 
 export const getUserTeams = async (): Promise<Team[]> => {
-  const response = await apiRequest<Team[] | { teams: Team[] }>('/api/teams', {
-    method: 'GET',
+  const { teams } = await apiRequest<{ teams: Team[] }>('/api/teams');
+  return teams ?? [];
+};
+
+export const autofillTeam = async (rallyId: number, manufacturerId: number): Promise<number[]> => {
+  const { driver_ids } = await apiRequest<{ driver_ids: number[] }>('/api/teams/autofill', {
+    method: 'POST',
+    body: JSON.stringify({ rally_id: rallyId, manufacturer_id: manufacturerId }),
   });
-  // Handle both array and wrapped object response
-  return Array.isArray(response) ? response : response.teams || [];
+  return driver_ids ?? [];
 };
