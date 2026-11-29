@@ -1,142 +1,79 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { useRallies, useUserTeam } from '../hooks/useTeam';
-import type { Rally } from '../services/teamService';
+import { useLocation } from 'react-router-dom';
+import { useRallies, useUserTeams } from '../hooks/useTeam';
+import { formatDateRange, isRallyOpen } from '../utils/rally';
+import PageContainer from '../components/common/PageContainer';
+import Spinner from '../components/common/Spinner';
+import ErrorMessage from '../components/common/ErrorMessage';
+import LinkButton from '../components/common/LinkButton';
+import RallyStatusBadge from '../components/common/RallyStatusBadge';
+import { getRallyStatus } from '../utils/rally';
 
-const MyTeams: React.FC = () => {
-  const { data: rallies, isLoading: ralliesLoading } = useRallies();
+const MyTeams = () => {
+  const teams = useUserTeams();
+  const rallies = useRallies();
+  const saved = (useLocation().state as { saved?: string } | null)?.saved;
 
-  if (ralliesLoading) {
-    return (
-      <div className="min-h-screen bg-[#0A0E17] flex items-center justify-center">
-        <div className="text-white text-xl">Loading your teams...</div>
-      </div>
-    );
-  }
+  if (teams.isLoading || rallies.isLoading) return <Spinner fullPage message="Loading your teams..." />;
 
-  return (
-    <div className="min-h-screen bg-[#0A0E17] py-12 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">My Teams 🏆</h1>
-          <p className="text-gray-400">
-            View and manage your fantasy rally teams
-          </p>
-        </div>
-
-        {/* Teams Grid */}
-        {!rallies || rallies.length === 0 ? (
-          <div className="bg-[#1A1A1A] rounded-lg p-12 text-center">
-            <p className="text-gray-400 text-lg mb-4">No rallies available yet.</p>
-            <Link
-              to="/dashboard"
-              className="inline-block bg-[#FF3A2F] text-white px-6 py-3 rounded-md font-semibold hover:bg-[#E6342A] transition-colors"
-            >
-              Go to Dashboard
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rallies.map((rally) => (
-              <TeamCard key={rally.id} rally={rally} />
-            ))}
-          </div>
-        )}
-
-        {/* Back to Dashboard */}
-        <div className="mt-8 text-center">
-          <Link
-            to="/dashboard"
-            className="text-gray-400 hover:text-white transition-colors"
-          >
-            ← Back to Dashboard
-          </Link>
-        </div>
-      </div>
-    </div>
+  const rallyById = new Map((rallies.data ?? []).map((r) => [r.id, r]));
+  const list = [...(teams.data ?? [])].sort(
+    (a, b) => (rallyById.get(a.rally_id)?.round ?? 0) - (rallyById.get(b.rally_id)?.round ?? 0),
   );
-};
-
-// Component to fetch and display team for a specific rally
-const TeamCard: React.FC<{ rally: Rally }> = ({ rally }) => {
-  const { data, isLoading, isError } = useUserTeam(rally.id);
-
-  // If no team created for this rally, don't show the card
-  if (isError || !data?.team) {
-    return null;
-  }
-
-  if (isLoading) {
-    return (
-      <div className="bg-[#1A1A1A] rounded-lg p-6 border border-gray-800 animate-pulse">
-        <div className="h-20 bg-gray-800 rounded mb-4"></div>
-        <div className="h-40 bg-gray-800 rounded"></div>
-      </div>
-    );
-  }
-
-  const team = data.team;
 
   return (
-    <div className="bg-[#1A1A1A] rounded-lg overflow-hidden border border-gray-800 hover:border-[#FF3A2F] transition-all">
-      {/* Team Header */}
-      <div className="bg-gradient-to-r from-[#FF3A2F] to-[#E6342A] p-4">
-        <h3 className="text-white font-bold text-xl">{rally.name}</h3>
-        <p className="text-white/80 text-sm">{rally.location}</p>
-      </div>
-
-      {/* Team Details */}
-      <div className="p-6">
-        {/* Manufacturer */}
-        <div className="mb-4">
-          <p className="text-gray-400 text-sm mb-1">Manufacturer</p>
-          <p className="text-white font-semibold text-lg">
-            {team.manufacturer?.name || 'N/A'}
-          </p>
-          <p className="text-gray-500 text-sm">
-            ${team.manufacturer?.price || 0}
-          </p>
+    <PageContainer
+      title="My teams 🏆"
+      subtitle={`${list.length} team${list.length === 1 ? '' : 's'} • ${list.reduce((s, t) => s + t.points, 0)} points this season`}
+      actions={<LinkButton to="/dashboard">Pick a new team</LinkButton>}
+    >
+      {saved && (
+        <div className="mb-6">
+          <ErrorMessage variant="success" message={`Your team for ${saved} is saved.`} />
         </div>
+      )}
+      {teams.isError && <ErrorMessage message={teams.error.message} onRetry={() => teams.refetch()} />}
+      {!teams.isError && list.length === 0 && (
+        <div className="bg-[#1A1A1A] rounded-lg p-12 text-center border border-gray-800">
+          <p className="text-gray-400 text-lg mb-4">You haven't entered a team yet.</p>
+          <LinkButton to="/dashboard">See the calendar</LinkButton>
+        </div>
+      )}
 
-        {/* Drivers */}
-        <div className="mb-4">
-          <p className="text-gray-400 text-sm mb-2">Drivers ({team.team_drivers?.length || 0})</p>
-          <div className="space-y-2">
-            {team.team_drivers?.map((td) => (
-              <div
-                key={td.driver_id}
-                className="flex items-center justify-between bg-[#0A0E17] p-2 rounded"
-              >
-                <span className="text-white text-sm">{td.driver?.name}</span>
-                <span className="text-gray-400 text-xs">${td.driver?.price}</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {list.map((team) => {
+          const rally = rallyById.get(team.rally_id);
+          return (
+            <div key={team.id} className="bg-[#1A1A1A] rounded-lg p-6 border border-gray-800 flex flex-col">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <h2 className="text-lg font-bold text-white">{rally ? `R${rally.round} ${rally.name}` : `Rally ${team.rally_id}`}</h2>
+                {rally && <RallyStatusBadge status={getRallyStatus(rally)} />}
               </div>
-            ))}
-          </div>
-        </div>
+              {rally && <p className="text-gray-400 text-sm mb-4">{formatDateRange(rally.start_date, rally.end_date)}</p>}
 
-        {/* Points */}
-        <div className="pt-4 border-t border-gray-800">
-          <div className="flex items-center justify-between">
-            <span className="text-gray-400 text-sm">Total Points</span>
-            <span className="text-[#FF3A2F] font-bold text-xl">{team.points || 0}</span>
-          </div>
-        </div>
+              <div className="text-3xl font-bold text-[#FF3A2F] mb-4">{team.points} pts</div>
 
-        {/* Budget Info */}
-        <div className="mt-4 pt-4 border-t border-gray-800">
-          <div className="flex items-center justify-between">
-            <span className="text-gray-400 text-sm">Total Budget Used</span>
-            <span className="text-white font-semibold">
-              ${
-                (team.manufacturer?.price || 0) +
-                (team.team_drivers?.reduce((sum, td) => sum + (td.driver?.price || 0), 0) || 0)
-              }
-            </span>
-          </div>
-        </div>
+              <div className="text-sm mb-2">
+                <span className="text-gray-400">Constructor: </span>
+                <span className="text-white">{team.manufacturer?.name}</span>
+              </div>
+              <ul className="text-sm text-white space-y-1 mb-6">
+                {team.team_drivers.map((td) => (
+                  <li key={td.driver_id} className="flex justify-between">
+                    <span>{td.driver.name}</span>
+                    <span className="text-gray-500">{td.driver.team}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto flex gap-2">
+                {rally && isRallyOpen(rally) && <LinkButton to={`/create-team/${team.rally_id}`}>Edit team</LinkButton>}
+                <LinkButton to={`/rallies/${team.rally_id}`} variant="secondary">Leaderboard</LinkButton>
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

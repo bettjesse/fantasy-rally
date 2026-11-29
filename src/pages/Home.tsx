@@ -1,68 +1,52 @@
-// src/pages/Home.tsx
-import React from 'react';
 import HeroSection from '../components/home/HeroSection';
 import FeatureCards from '../components/home/FeatureCards';
+import Countdown from '../components/home/Countdown';
+import { useAppSelector } from '../store/hooks';
 
-const Home: React.FC = () => {
-return (
-  <div className="w-full">
-    <HeroSection 
-      title="Register to Play WRC Fantasy"
-      description="With thousands of rally fans worldwide, WRC Fantasy is the ultimate rally championship fantasy game. It's FREE to play and you can win great prizes!"
-      ctaButtons={[
-        { text: "Log in", link: "/login", variant: "outline" },
-        { text: "Register now", link: "/register", variant: "primary" }
-      ]}
-    />
-    
-    <div className="bg-[#1A1A1A] py-8">
-      <div className="container mx-auto px-4 text-center">
-        <h2 className="text-2xl font-bold mb-2">Time until next rally</h2>
-        <div className="flex justify-center space-x-4 text-5xl font-bold">
-          <div className="flex flex-col items-center">
-            <span>05</span>
-            <span className="text-sm text-gray-400">D</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span>05</span>
-            <span className="text-sm text-gray-400">H</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span>21</span>
-            <span className="text-sm text-gray-400">M</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span>03</span>
-            <span className="text-sm text-gray-400">S</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <FeatureCards 
-      features={[
-        {
-          title: "Pick Your Team",
-          description: "Use your budget of €100m to pick a team of 5 drivers from the WRC Championship.",
-          image: "/images/team-selection.png",
-          link: "/pick-team"
-        },
-        {
-          title: "Create and Join Leagues",
-          description: "Play against friends and family, colleagues or the rally community in invitational leagues.",
-          image: "/images/tanak.jpeg",
-          link: "/leagues"
-        },
-        {
-          title: "Compete Against Friends",
-          description: "Play against friends and family, colleagues or the rally community in invitational leagues.",
-          image: "/images/sweden.jpeg",
-          link: "/compete"
+const Home = () => {
+  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
+
+  return (
+    <div className="w-full">
+      <HeroSection
+        title="WRC Fantasy 2027"
+        description="Pick 5 drivers and a constructor for every round of the 2027 World Rally Championship, score real WRC points, and beat your friends in private leagues. Free to play."
+        ctaButtons={
+          isAuthenticated
+            ? [{ text: 'Pick your team', link: '/dashboard', variant: 'primary' }]
+            : [
+                { text: 'Log in', link: '/login', variant: 'outline' },
+                { text: 'Register now', link: '/register', variant: 'primary' },
+              ]
         }
-      ]}
-    />
-  </div>
-);
+      />
+
+      <Countdown />
+
+      <FeatureCards
+        features={[
+          {
+            title: 'Pick your team',
+            description: 'Use your $100M budget to pick 5 drivers and 1 constructor for each rally.',
+            image: '/images/team-selection.png',
+            link: isAuthenticated ? '/dashboard' : '/register',
+          },
+          {
+            title: 'Create and join leagues',
+            description: 'Play against friends, family and colleagues with a private invite code.',
+            image: '/images/tanak.jpeg',
+            link: '/leagues',
+          },
+          {
+            title: 'Real WRC scoring',
+            description: 'Overall, Super Sunday and Power Stage points, exactly as in the 2027 championship.',
+            image: '/images/sweden.jpeg',
+            link: '/rules',
+          },
+        ]}
+      />
+    </div>
+  );
 };
 
 export default Home;
