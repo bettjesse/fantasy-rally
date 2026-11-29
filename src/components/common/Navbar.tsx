@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { logout as logoutAction } from '../../store/slices/authSlice';
+import { logoutUser } from '../../services/authService';
 
 const Navbar: React.FC = () => {
 const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -10,10 +11,8 @@ const navigate = useNavigate();
 const { isAuthenticated, user } = useAppSelector((state) => state.auth);
 const dispatch = useAppDispatch();
 
-// Debug logging
-console.log('Navbar render - isAuthenticated:', isAuthenticated, 'user:', user);
-
-const handleLogout = () => {
+const handleLogout = async () => {
+  await logoutUser();
   dispatch(logoutAction());
   navigate('/');
 };
