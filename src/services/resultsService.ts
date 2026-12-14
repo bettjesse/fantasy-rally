@@ -10,6 +10,7 @@ export interface Result {
   super_sunday_pos: number;
   power_stage_pos: number;
   stage_wins: number;
+  not_nominated: boolean;
   points_earned: number;
 }
 

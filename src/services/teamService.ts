@@ -8,6 +8,8 @@ export interface Rally {
   country: string;
   start_date: string;
   end_date: string;
+  stage_km_run: number; // 0 = full distance
+  super_sunday_void: boolean;
   created_at: string;
   updated_at: string;
 }

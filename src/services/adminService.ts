@@ -8,6 +8,7 @@ export interface ResultInput {
   super_sunday_pos: number;
   power_stage_pos: number;
   stage_wins: number;
+  not_nominated: boolean;
 }
 
 export interface DriverInput {
@@ -32,6 +33,8 @@ export interface RallyInput {
   round: number;
   start_date: string;
   end_date: string;
+  stage_km_run: number;
+  super_sunday_void: boolean;
 }
 
 export const saveRallyResults = async (rallyId: number, results: ResultInput[]): Promise<Result[]> => {
