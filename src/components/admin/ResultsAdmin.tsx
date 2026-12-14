@@ -9,9 +9,10 @@ import ErrorMessage from '../common/ErrorMessage';
 import Spinner from '../common/Spinner';
 
 type Row = Omit<ResultInput, 'driver_id'>;
-const emptyRow: Row = { position: 0, super_sunday_pos: 0, power_stage_pos: 0, stage_wins: 0 };
-const fields: { key: keyof Row; label: string }[] = [
-  { key: 'position', label: 'Overall' },
+type NumberField = Exclude<keyof Row, 'not_nominated'>;
+const emptyRow: Row = { position: 0, super_sunday_pos: 0, power_stage_pos: 0, stage_wins: 0, not_nominated: false };
+const fields: { key: NumberField; label: string }[] = [
+  { key: 'position', label: 'WRC1' },
   { key: 'super_sunday_pos', label: 'Super Sunday' },
   { key: 'power_stage_pos', label: 'Power Stage' },
   { key: 'stage_wins', label: 'Stage wins' },
@@ -39,6 +40,7 @@ const ResultsAdmin = () => {
         super_sunday_pos: r.super_sunday_pos,
         power_stage_pos: r.power_stage_pos,
         stage_wins: r.stage_wins,
+        not_nominated: r.not_nominated,
       };
     }
     setRows(next);
@@ -48,10 +50,12 @@ const ResultsAdmin = () => {
 
   const savedIds = new Set((results.data ?? []).map((r) => r.driver_id));
   const pointsByDriver = new Map((results.data ?? []).map((r) => [r.driver_id, r.points_earned]));
-  const isEmpty = (row?: Row) => !row || Object.values(row).every((v) => v === 0);
+  const isEmpty = (row?: Row) => !row || fields.every((f) => row[f.key] === 0);
 
-  const update = (driverId: number, key: keyof Row, value: string) =>
+  const update = (driverId: number, key: NumberField, value: string) =>
     setRows((prev) => ({ ...prev, [driverId]: { ...(prev[driverId] ?? emptyRow), [key]: Math.max(0, Number(value) || 0) } }));
+  const setNominated = (driverId: number, nominated: boolean) =>
+    setRows((prev) => ({ ...prev, [driverId]: { ...(prev[driverId] ?? emptyRow), not_nominated: !nominated } }));
 
   const onSave = () => {
     const toSave: ResultInput[] = [];
@@ -75,7 +79,8 @@ const ResultsAdmin = () => {
           ))}
         </select>
         <span className="text-gray-400 text-sm">
-          Positions are 1-based; leave 0 for not classified. A driver with all zeros has no result.
+          Positions are in the WRC1 (Rally1-only) classifications, 1-based; leave 0 for not classified. A driver
+          with all zeros has no result. Each constructor may nominate up to 3 drivers to score for it.
         </span>
       </div>
 
@@ -87,6 +92,7 @@ const ResultsAdmin = () => {
               {fields.map((f) => (
                 <th key={f.key} className="px-2 py-2 text-center">{f.label}</th>
               ))}
+              <th className="px-2 py-2 text-center">Nominated</th>
               <th className="px-2 py-2 text-right">Points</th>
             </tr>
           </thead>
@@ -109,6 +115,14 @@ const ResultsAdmin = () => {
                     />
                   </td>
                 ))}
+                <td className="px-2 py-2 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label={`${d.name} nominated`}
+                    checked={!rows[d.id]?.not_nominated}
+                    onChange={(e) => setNominated(d.id, e.target.checked)}
+                  />
+                </td>
                 <td className="px-2 py-2 text-right text-white font-bold">{pointsByDriver.get(d.id) ?? '–'}</td>
               </tr>
             ))}

@@ -33,20 +33,26 @@ const Rules = () => (
 
       <Card title="How you score">
         <p className="text-gray-300 mb-4">
-          Points follow the official WRC 2027 system. Your team scores the points of each of your 5 drivers, plus your
-          constructor's points: the total of that constructor's <strong className="text-white">best two drivers</strong> on the rally.
+          Points follow the official WRC 2027 system, using the <strong className="text-white">WRC1 classification</strong>{' '}
+          (Rally1 cars only, so a Rally2 car finishing ahead doesn't cost your driver points). Your team scores the points of
+          each of your 5 drivers, plus your constructor's points: in each classification, the points of that constructor's{' '}
+          <strong className="text-white">best two nominated drivers</strong>.
         </p>
         <div className="space-y-4">
-          <PointsTable title="Overall classification" points={overall} />
+          <PointsTable title="WRC1 classification" points={overall} />
           <PointsTable title="Super Sunday (final day)" points={bonus} />
           <PointsTable title="Power Stage" points={bonus} />
         </div>
+        <p className="text-gray-400 text-sm mt-4">
+          If a rally is shortened, rally and Super Sunday points are halved under 225 km of stages, cut to a third under
+          150 km and lost under 75 km. Power Stage points are never reduced.
+        </p>
       </Card>
 
       <Card title="Example" className="lg:col-span-2">
         <p className="text-gray-300">
           Your driver wins the rally (25), is fastest on Super Sunday (5) and wins the Power Stage (5): <strong className="text-white">35 points</strong>.
-          If his teammate finishes 2nd overall (17) and you picked their constructor, the constructor adds 35 + 17 ={' '}
+          If his teammate finishes 2nd in WRC1 (17) and you picked their constructor, the constructor adds 35 + 17 ={' '}
           <strong className="text-white">52 points</strong>.
         </p>
       </Card>
