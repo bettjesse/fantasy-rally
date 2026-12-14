@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Driver, Manufacturer } from '../../services/teamService';
 import { formatPrice, MAX_BUDGET, MAX_DRIVERS, scrollToId } from '../../utils/team';
-import { removeButtonClass } from './PickButton';
+import LineupCard from './LineupCard';
 
 interface TeamSummaryProps {
   manufacturer?: Manufacturer;
@@ -14,8 +14,7 @@ interface TeamSummaryProps {
   children?: ReactNode;
 }
 
-const chooseButton =
-  'px-3 py-1.5 rounded-md text-sm font-semibold bg-transparent border border-gray-600 text-white hover:border-[#FF3A2F] transition-colors';
+const surname = (name: string) => name.split(' ').slice(-1)[0];
 
 const TeamSummary = ({
   manufacturer,
@@ -58,85 +57,51 @@ const TeamSummary = ({
         )}
       </div>
 
-      <section>
-        <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">Constructor</h3>
-        {manufacturer ? (
-          <div className="flex items-center gap-3 rounded-md border border-green-500/70 bg-green-500/10 p-3">
-            <div className="flex-1 min-w-0">
-              <div className="text-white font-semibold">{manufacturer.name}</div>
-              <div className="text-gray-400 text-xs">{manufacturer.car}</div>
-            </div>
-            <span className="text-white font-bold">{formatPrice(manufacturer.price)}</span>
-            {editable && (
-              <div className="flex gap-2">
-                <button type="button" onClick={() => scrollToId('step-constructor')} className={chooseButton}>
-                  Change
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${manufacturer.name}`}
-                  onClick={onRemoveManufacturer}
-                  className={removeButtonClass}
-                >
-                  Remove
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-gray-700 p-3">
-            <span className="text-gray-500 text-sm">No constructor yet</span>
-            {editable && (
-              <button type="button" onClick={() => scrollToId('step-constructor')} className={chooseButton}>
-                Choose constructor
-              </button>
-            )}
-          </div>
-        )}
-      </section>
+      <div className="flex flex-col sm:flex-row gap-5">
+        <section className="w-1/3 sm:w-36 shrink-0">
+          <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">Constructor</h3>
+          <LineupCard
+            title={manufacturer?.name}
+            team={manufacturer?.name}
+            price={manufacturer?.price}
+            emptyLabel="No constructor"
+            actionLabel={editable ? (manufacturer ? 'Remove' : 'Choose') : undefined}
+            actionAriaLabel={manufacturer ? `Remove ${manufacturer.name}` : 'Choose constructor'}
+            removable={manufacturer !== undefined}
+            onAction={manufacturer ? onRemoveManufacturer : () => scrollToId('step-constructor')}
+          />
+        </section>
 
-      <section>
-        <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">
-          Drivers ({drivers.length}/{MAX_DRIVERS})
-        </h3>
-        <ul className="space-y-2">
-          {drivers.map((d) => (
-            <li
-              key={d.id}
-              className="flex items-center gap-3 rounded-md border border-green-500/70 bg-green-500/10 p-3"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="text-white font-semibold">{d.name}</div>
-                <div className="text-gray-400 text-xs">{d.team}</div>
-              </div>
-              <span className="text-white font-bold">{formatPrice(d.price)}</span>
-              {editable && (
-                <button
-                  type="button"
-                  aria-label={`Remove ${d.name}`}
-                  onClick={() => onRemoveDriver(d)}
-                  className={removeButtonClass}
-                >
-                  Remove
-                </button>
-              )}
-            </li>
-          ))}
-          {Array.from({ length: MAX_DRIVERS - drivers.length }, (_, i) => (
-            <li
-              key={`empty-${i}`}
-              className="flex items-center justify-between rounded-md border border-dashed border-gray-700 p-3"
-            >
-              <span className="text-gray-500 text-sm">Empty driver slot</span>
-              {editable && i === 0 && (
-                <button type="button" onClick={() => scrollToId('step-drivers')} className={chooseButton}>
-                  Choose drivers
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="flex-1">
+          <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">
+            Drivers ({drivers.length}/{MAX_DRIVERS})
+          </h3>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+            {drivers.map((d) => (
+              <LineupCard
+                key={d.id}
+                title={surname(d.name)}
+                team={d.team}
+                price={d.price}
+                emptyLabel=""
+                actionLabel={editable ? 'Remove' : undefined}
+                actionAriaLabel={`Remove ${d.name}`}
+                removable
+                onAction={() => onRemoveDriver(d)}
+              />
+            ))}
+            {Array.from({ length: MAX_DRIVERS - drivers.length }, (_, i) => (
+              <LineupCard
+                key={`empty-${i}`}
+                emptyLabel="Empty"
+                actionLabel={editable ? 'Add' : undefined}
+                actionAriaLabel="Add a driver"
+                onAction={() => scrollToId('step-drivers')}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
 
       {children}
     </div>

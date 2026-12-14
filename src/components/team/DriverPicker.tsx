@@ -4,6 +4,8 @@ import { formatPrice, MAX_DRIVERS } from '../../utils/team';
 import { inputClass } from '../../utils/styles';
 import UnconfirmedBadge from '../common/UnconfirmedBadge';
 import PickButton from './PickButton';
+import RallyCar from './RallyCar';
+import { liveryFor } from '../../utils/livery';
 
 type Sort = 'price-desc' | 'price-asc' | 'name';
 
@@ -66,6 +68,7 @@ const DriverPicker = ({ drivers, selectedIds, selectedManufacturerId, remaining,
                 selected ? 'border-green-500/70 bg-green-500/10' : 'border-gray-800 bg-[#1A1A1A]'
               }`}
             >
+              <RallyCar livery={liveryFor(d.team)} className="w-16 shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-white font-semibold">{d.name}</span>

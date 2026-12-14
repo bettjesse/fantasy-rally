@@ -167,9 +167,9 @@ const CreateTeam = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-24 lg:pb-0">
-        <aside className="lg:col-span-1 lg:order-last">
-          <div className="lg:sticky lg:top-4">
+      <div className="space-y-10 pb-24">
+        <div>
+          <div>
             <TeamSummary
               manufacturer={selectedManufacturerObject}
               drivers={selectedDriverObjects}
@@ -180,7 +180,7 @@ const CreateTeam = () => {
               onRemoveManufacturer={() => setSelectedManufacturer(null)}
             >
               {open && (
-                <div className="space-y-2">
+                <div className="space-y-2 sm:max-w-md sm:ml-auto">
                   <button
                     type="button"
                     onClick={handleSubmit}
@@ -235,11 +235,11 @@ const CreateTeam = () => {
               .
             </p>
           </div>
-        </aside>
+        </div>
 
-        <div className="lg:col-span-2 space-y-10">
+        <div>
           {open ? (
-            <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
               <section id="step-constructor" className="scroll-mt-4">
                 <h2 className="text-white text-xl font-bold">1. Choose a constructor</h2>
                 <p className="text-gray-400 text-sm mb-4">
@@ -273,7 +273,7 @@ const CreateTeam = () => {
                   onToggle={toggleDriver}
                 />
               </section>
-            </>
+            </div>
           ) : (
             <div className="bg-[#1A1A1A] rounded-lg p-6 border border-gray-800 text-gray-400">
               Selection closed. Results and the leaderboard are on the{' '}
@@ -287,7 +287,7 @@ const CreateTeam = () => {
       </div>
 
       {open && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[#1A1A1A] border-t border-gray-800 px-4 py-3 flex items-center gap-3">
+        <div className="fixed bottom-0 inset-x-0 z-20 bg-[#1A1A1A] border-t border-gray-800 px-4 py-3 flex items-center gap-3">
           <div className="flex-1 text-sm">
             <div className={remaining < 0 ? 'text-red-400 font-semibold' : 'text-green-400 font-semibold'}>
               {remaining < 0 ? `${formatPrice(-remaining)} over budget` : `${formatPrice(remaining)} left`}
