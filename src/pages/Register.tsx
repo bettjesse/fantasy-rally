@@ -16,9 +16,7 @@ const { mutate: register, isPending, isError, error } = useRegister({
       navigate('/dashboard');
     }, 1000);
   },
-  onAutoLoginError: (error) => {
-    // Auto-login failed, redirect to login page
-    console.error('Auto-login failed:', error);
+  onAutoLoginError: () => {
     setTimeout(() => {
       navigate('/login');
     }, 2000);

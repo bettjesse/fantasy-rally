@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDrivers, useManufacturers, useCreateTeam } from '../hooks/useTeam';
 import type { Driver } from '../services/teamService';
@@ -32,28 +32,13 @@ const CreateTeam: React.FC = () => {
   const remainingBudget = MAX_BUDGET - budget;
   const isOverBudget = budget > MAX_BUDGET;
 
-  // Debug logging
-  useEffect(() => {
-    console.log('Selected Drivers:', selectedDrivers);
-  }, [selectedDrivers]);
-
-  useEffect(() => {
-    console.log('Selected Manufacturer:', selectedManufacturer);
-  }, [selectedManufacturer]);
-
   const toggleDriver = (driverId: number, price: number) => {
     setSelectedDrivers(prev => {
       if (prev.includes(driverId)) {
-        // Removing: always allow
-        console.log('Removing driver:', driverId);
         return prev.filter(id => id !== driverId);
       } else {
-        // Adding: check budget and slots
-        console.log('Adding driver:', driverId, 'Price:', price, 'Current budget:', budget);
         if (prev.length < MAX_DRIVERS && budget + price <= MAX_BUDGET) {
           return [...prev, driverId];
-        } else {
-          console.log('Cannot add driver - slots full or over budget');
         }
         return prev;
       }
@@ -96,7 +81,7 @@ const CreateTeam: React.FC = () => {
           alert('Team created successfully!');
           navigate('/my-teams');
         },
-        onError: (error: any) => {
+        onError: (error) => {
           alert(`Failed to create team: ${error.message}`);
         },
       }

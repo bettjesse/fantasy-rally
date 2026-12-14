@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLogin } from '../hooks/useLogin';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard';
 
   const { mutate: login, isPending, isError, error } = useLogin();
 
@@ -13,7 +15,7 @@ const Login: React.FC = () => {
     e.preventDefault();
     login({ email, password }, {
       onSuccess: () => {
-        navigate('/dashboard');
+        navigate(redirectTo, { replace: true });
       }
     });
   };

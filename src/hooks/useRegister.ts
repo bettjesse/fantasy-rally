@@ -15,29 +15,18 @@ export const useRegister = (options?: UseRegisterOptions) => {
   
   return useMutation<RegisterResponse, ApiException, RegisterData>({
     mutationFn: registerUser,
-    onSuccess: async (data, variables) => {
-      console.log('Registration successful:', data);
-      
+    onSuccess: async (_data, variables) => {
       // Auto-login after successful registration
       try {
         const loginResponse = await loginUser({
           email: variables.email,
           password: variables.password,
         });
-        console.log('Auto-login successful:', loginResponse);
-        console.log('User from login:', loginResponse.user);
-        
-        // Store user in Redux
         dispatch(setUser(loginResponse.user));
-        
         options?.onAutoLoginSuccess?.();
       } catch (error) {
-        console.error('Auto-login failed:', error);
         options?.onAutoLoginError?.(error as ApiException);
       }
-    },
-    onError: (error) => {
-      console.error('Registration failed:', error.message);
     },
   });
 };

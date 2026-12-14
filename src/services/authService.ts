@@ -33,21 +33,31 @@ export interface LoginResponse {
 }
 
 export const registerUser = async (data: RegisterData): Promise<RegisterResponse> => {
-  return apiRequest<RegisterResponse>('/signup', {
+  return apiRequest<RegisterResponse>('/api/signup', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 };
 
 export const loginUser = async (data: LoginData): Promise<LoginResponse> => {
-  return apiRequest<LoginResponse>('/login', {
+  return apiRequest<LoginResponse>('/api/login', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 };
 
-export const getCurrentUser = async () => {
-  return apiRequest<{ id: number; username: string; email: string }>('/api/user', {
-    method: 'GET',
-  });
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  is_admin: boolean;
+}
+
+export const getCurrentUser = async (): Promise<AuthUser> => {
+  const { user } = await apiRequest<{ user: AuthUser }>('/api/me');
+  return user;
+};
+
+export const logoutUser = async (): Promise<void> => {
+  await apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined);
 };

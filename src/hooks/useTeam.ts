@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getRallies, getDrivers, getManufacturers, createTeam, getUserTeam, getUserTeams } from '../services/teamService';
-import type { CreateTeamInput } from '../services/teamService';
+import type { CreateTeamInput, Team } from '../services/teamService';
 import { ApiException } from '../services/api';
 
 // Fetch all rallies
@@ -53,16 +53,11 @@ export const useUserTeams = () => {
 export const useCreateTeam = () => {
   const queryClient = useQueryClient();
   
-  return useMutation<{ message: string; team: any }, ApiException, CreateTeamInput>({
+  return useMutation<{ message: string; team: Team }, ApiException, CreateTeamInput>({
     mutationFn: createTeam,
-    onSuccess: (data, variables) => {
-      console.log('Team created successfully:', data);
-      // Invalidate team queries to refetch
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['team', variables.rally_id] });
       queryClient.invalidateQueries({ queryKey: ['teams'] });
-    },
-    onError: (error) => {
-      console.error('Team creation failed:', error.message);
     },
   });
 };
