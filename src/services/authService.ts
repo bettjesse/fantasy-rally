@@ -61,3 +61,19 @@ export const getCurrentUser = async (): Promise<AuthUser> => {
 export const logoutUser = async (): Promise<void> => {
   await apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined);
 };
+
+export const requestPasswordReset = async (email: string): Promise<string> => {
+  const { message } = await apiRequest<{ message: string }>('/api/password/forgot', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+  return message;
+};
+
+export const resetPassword = async (token: string, password: string): Promise<string> => {
+  const { message } = await apiRequest<{ message: string }>('/api/password/reset', {
+    method: 'POST',
+    body: JSON.stringify({ token, password }),
+  });
+  return message;
+};

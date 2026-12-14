@@ -126,7 +126,7 @@ return (
             className="w-full bg-[#1A1A1A] border border-gray-700 rounded-md px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#FF3A2F]"
             placeholder="Enter your password"
             required
-            minLength={6}
+            minLength={8}
             disabled={isPending}
           />
         </div>

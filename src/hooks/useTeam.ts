@@ -1,63 +1,65 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getRallies, getDrivers, getManufacturers, createTeam, getUserTeam, getUserTeams } from '../services/teamService';
+import {
+  getRallies,
+  getRally,
+  getDrivers,
+  getManufacturers,
+  createTeam,
+  updateTeam,
+  getUserTeam,
+  getUserTeams,
+  autofillTeam,
+} from '../services/teamService';
 import type { CreateTeamInput, Team } from '../services/teamService';
 import { ApiException } from '../services/api';
 
-// Fetch all rallies
-export const useRallies = () => {
-  return useQuery({
-    queryKey: ['rallies'],
-    queryFn: getRallies,
-  });
-};
+export const useRallies = () => useQuery({ queryKey: ['rallies'], queryFn: getRallies });
 
-// Fetch all drivers
-export const useDrivers = () => {
-  return useQuery({
-    queryKey: ['drivers'],
-    queryFn: getDrivers,
-  });
-};
+export const useRally = (id: number) =>
+  useQuery({ queryKey: ['rally', id], queryFn: () => getRally(id), enabled: id > 0 });
 
-// Fetch all manufacturers
-export const useManufacturers = () => {
-  return useQuery({
-    queryKey: ['manufacturers'],
-    queryFn: getManufacturers,
-  });
-};
+export const useDrivers = () => useQuery({ queryKey: ['drivers'], queryFn: getDrivers });
 
-// Fetch user's team for a specific rally
-export const useUserTeam = (rallyId: number) => {
-  return useQuery({
+export const useManufacturers = () => useQuery({ queryKey: ['manufacturers'], queryFn: getManufacturers });
+
+// Resolves to null when the user has no team for this rally
+export const useUserTeam = (rallyId: number) =>
+  useQuery({
     queryKey: ['team', rallyId],
     queryFn: () => getUserTeam(rallyId),
-    enabled: !!rallyId, // Only fetch if rallyId is provided
-    retry: false, // Don't retry 404 errors - they're expected when user hasn't created a team
-    refetchOnWindowFocus: false, // Don't refetch when window regains focus
-    meta: {
-      errorMessage: 'Failed to load team', // Only show this message for non-404 errors
-    },
+    enabled: rallyId > 0,
+    refetchOnWindowFocus: false,
   });
-};
 
-// Fetch all user's teams
-export const useUserTeams = () => {
-  return useQuery({
-    queryKey: ['teams'],
-    queryFn: getUserTeams,
-  });
-};
+export const useUserTeams = (enabled = true) =>
+  useQuery({ queryKey: ['teams'], queryFn: getUserTeams, enabled });
 
-// Create team mutation
-export const useCreateTeam = () => {
+const useInvalidateTeams = () => {
   const queryClient = useQueryClient();
-  
-  return useMutation<{ message: string; team: Team }, ApiException, CreateTeamInput>({
+  return (rallyId: number) => {
+    queryClient.invalidateQueries({ queryKey: ['team', rallyId] });
+    queryClient.invalidateQueries({ queryKey: ['teams'] });
+    queryClient.invalidateQueries({ queryKey: ['leaderboard', rallyId] });
+  };
+};
+
+export const useCreateTeam = () => {
+  const invalidate = useInvalidateTeams();
+  return useMutation<Team, ApiException, CreateTeamInput>({
     mutationFn: createTeam,
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['team', variables.rally_id] });
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
-    },
+    onSuccess: (_data, variables) => invalidate(variables.rally_id),
   });
 };
+
+export const useUpdateTeam = () => {
+  const invalidate = useInvalidateTeams();
+  return useMutation<Team, ApiException, CreateTeamInput>({
+    mutationFn: ({ rally_id, ...selection }) => updateTeam(rally_id, selection),
+    onSuccess: (_data, variables) => invalidate(variables.rally_id),
+  });
+};
+
+export const useAutofillTeam = () =>
+  useMutation<number[], ApiException, { rallyId: number; manufacturerId: number }>({
+    mutationFn: ({ rallyId, manufacturerId }) => autofillTeam(rallyId, manufacturerId),
+  });

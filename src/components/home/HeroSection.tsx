@@ -54,7 +54,7 @@ return (
         
         <div className="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center">
           <img 
-            src="https://img.redbull.com/images/c_fill,g_auto,w_1950,h_792/q_auto,f_jpg/redbullcom/2025/5/27/vnvzbzhfroziim6xlnqm/wrc_ken_25_t_neuville_1306" 
+            src="/images/wrc-banner.jpeg" 
             alt="WRC Rally Car" 
             className="max-h-full object-contain z-10"
           />

@@ -74,6 +74,7 @@ const Login: React.FC = () => {
         </form>
 
         <p className="mt-6 text-center text-gray-400">
+          <Link to="/forgot-password" className="block text-[#FF3A2F] hover:underline mb-2">Forgot password?</Link>
           Don't have an account?{' '}
           <Link to="/register" className="text-[#FF3A2F] hover:text-[#E6342A] font-medium">
             Register here
