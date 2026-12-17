@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegister } from '../hooks/useRegister';
+import CarLineup from '../components/team/CarLineup';
 
 const Register: React.FC = () => {
 const [username, setUsername] = useState('');
@@ -154,10 +155,8 @@ return (
   
   {/* Right Section - Promotional Content with Carousel */}
   <div className="w-full md:w-1/2 bg-gradient-to-br from-[#0A0E17] to-[#1E2A4A] p-8 md:p-16 flex flex-col justify-center relative overflow-hidden">
-    {/* Red paint splatter effect */}
-    <div className="absolute top-0 right-0 w-full h-full z-0 bg-contain bg-no-repeat bg-right opacity-20" 
-         style={{ backgroundImage: 'url(/images/red-splatter.png)' }}>
-    </div>
+    {/* Red glow */}
+    <div className="absolute -top-32 -right-32 w-[32rem] h-[32rem] rounded-full bg-[#FF3A2F]/15 blur-3xl z-0" />
     
     <div className="max-w-md mx-auto z-10">
       <h2 className="text-3xl md:text-4xl font-bold text-white mb-8 text-center">
@@ -230,10 +229,7 @@ return (
 
     </div>
     
-    {/* Rally car silhouette at the bottom */}
-    <div className="absolute bottom-0 right-0 w-full h-48 bg-contain bg-no-repeat bg-right-bottom z-0 opacity-30"
-         style={{ backgroundImage: 'url(/images/katsuta.jpeg)' }}>
-    </div>
+    <CarLineup className="relative z-10 mt-10" />
   </div>
 </div>
 );

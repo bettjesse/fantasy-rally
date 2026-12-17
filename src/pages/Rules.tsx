@@ -23,7 +23,7 @@ const Rules = () => (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card title="Build your team">
         <ul className="list-disc pl-5 space-y-2 text-gray-300">
-          <li>For every rally, pick <strong className="text-white">5 drivers</strong> and <strong className="text-white">1 constructor</strong>.</li>
+          <li>For every rally, pick <strong className="text-white">4 drivers</strong> and <strong className="text-white">1 constructor</strong>, with at most <strong className="text-white">2 drivers from the same team</strong>.</li>
           <li>You have a budget of <strong className="text-white">$100M</strong>. Each driver and constructor has a price.</li>
           <li>You can edit your team as often as you like until the rally starts. Then it's locked.</li>
           <li>Drivers marked <em>Unconfirmed</em> are expected to race in 2027 but haven't been officially announced.</li>
@@ -35,7 +35,7 @@ const Rules = () => (
         <p className="text-gray-300 mb-4">
           Points follow the official WRC 2027 system, using the <strong className="text-white">WRC1 classification</strong>{' '}
           (Rally1 cars only, so a Rally2 car finishing ahead doesn't cost your driver points). Your team scores the points of
-          each of your 5 drivers, plus your constructor's points: in each classification, the points of that constructor's{' '}
+          each of your 4 drivers, plus your constructor's points: in each classification, the points of that constructor's{' '}
           <strong className="text-white">best two nominated drivers</strong>.
         </p>
         <div className="space-y-4">

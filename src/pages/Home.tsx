@@ -1,6 +1,7 @@
 import HeroSection from '../components/home/HeroSection';
 import FeatureCards from '../components/home/FeatureCards';
 import Countdown from '../components/home/Countdown';
+import CarShowcase from '../components/home/CarShowcase';
 import { useAppSelector } from '../store/hooks';
 
 const Home = () => {
@@ -10,7 +11,7 @@ const Home = () => {
     <div className="w-full">
       <HeroSection
         title="WRC Fantasy 2027"
-        description="Pick 5 drivers and a constructor for every round of the 2027 World Rally Championship, score real WRC points, and beat your friends in private leagues. Free to play."
+        description="Pick 4 drivers and a constructor for every round of the 2027 World Rally Championship, score real WRC points, and beat your friends in private leagues. Free to play."
         ctaButtons={
           isAuthenticated
             ? [{ text: 'Pick your team', link: '/dashboard', variant: 'primary' }]
@@ -23,11 +24,13 @@ const Home = () => {
 
       <Countdown />
 
+      <CarShowcase />
+
       <FeatureCards
         features={[
           {
             title: 'Pick your team',
-            description: 'Use your $100M budget to pick 5 drivers and 1 constructor for each rally.',
+            description: 'Use your $100M budget to pick 4 drivers and 1 constructor for each rally.',
             image: '/images/team-selection.png',
             link: isAuthenticated ? '/dashboard' : '/register',
           },

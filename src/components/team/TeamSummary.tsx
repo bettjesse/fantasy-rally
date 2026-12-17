@@ -57,10 +57,11 @@ const TeamSummary = ({
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-5">
-        <section className="w-1/3 sm:w-36 shrink-0">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section className="flex flex-col">
           <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">Constructor</h3>
           <LineupCard
+            featured
             title={manufacturer?.name}
             team={manufacturer?.name}
             price={manufacturer?.price}
@@ -72,11 +73,11 @@ const TeamSummary = ({
           />
         </section>
 
-        <section className="flex-1">
+        <section>
           <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">
             Drivers ({drivers.length}/{MAX_DRIVERS})
           </h3>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {drivers.map((d) => (
               <LineupCard
                 key={d.id}
@@ -90,7 +91,7 @@ const TeamSummary = ({
                 onAction={() => onRemoveDriver(d)}
               />
             ))}
-            {Array.from({ length: MAX_DRIVERS - drivers.length }, (_, i) => (
+            {Array.from({ length: Math.max(0, MAX_DRIVERS - drivers.length) }, (_, i) => (
               <LineupCard
                 key={`empty-${i}`}
                 emptyLabel="Empty"

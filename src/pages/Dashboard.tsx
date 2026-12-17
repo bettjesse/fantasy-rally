@@ -5,9 +5,8 @@ import { SEASON, getRallyStatus, sortByStart } from '../utils/rally';
 import PageContainer from '../components/common/PageContainer';
 import Spinner from '../components/common/Spinner';
 import ErrorMessage from '../components/common/ErrorMessage';
-import Card from '../components/common/Card';
 import LinkButton from '../components/common/LinkButton';
-import RallyCalendarRow from '../components/rally/RallyCalendarRow';
+import RallyCard from '../components/rally/RallyCard';
 
 const StatCard = ({ label, value }: { label: string; value: string | number }) => (
   <div className="bg-[#1A1A1A] rounded-lg p-6 border border-gray-800">
@@ -42,25 +41,30 @@ const Dashboard = () => {
         <StatCard label="Teams entered" value={teams.data?.length ?? 0} />
       </div>
 
-      <Card title={`${SEASON} calendar`}>
-        {rallies.isError && (
-          <ErrorMessage message={rallies.error.message} onRetry={() => rallies.refetch()} />
-        )}
-        {teams.isError && <ErrorMessage message={`Could not load your teams: ${teams.error.message}`} />}
-        {!rallies.isError && calendar.length === 0 && (
-          <p className="text-center text-gray-400 py-8">The calendar hasn't been published yet.</p>
-        )}
-        <div className="space-y-3">
-          {calendar.map((rally) => (
-            <RallyCalendarRow
-              key={rally.id}
-              rally={rally}
-              hasTeam={teamRallyIds.has(rally.id)}
-              isNext={rally.id === nextRally?.id}
-            />
-          ))}
-        </div>
-      </Card>
+      {rallies.isError && <ErrorMessage message={rallies.error.message} onRetry={() => rallies.refetch()} />}
+      {teams.isError && <ErrorMessage message={`Could not load your teams: ${teams.error.message}`} />}
+      {!rallies.isError && calendar.length === 0 && (
+        <p className="text-center text-gray-400 py-8">The calendar hasn't been published yet.</p>
+      )}
+
+      {nextRally && (
+        <section className="mb-10">
+          <RallyCard rally={nextRally} hasTeam={teamRallyIds.has(nextRally.id)} featured />
+        </section>
+      )}
+
+      {calendar.length > 0 && (
+        <section>
+          <h2 className="text-white text-2xl font-bold mb-4">{SEASON} calendar</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {calendar
+              .filter((r) => r.id !== nextRally?.id)
+              .map((rally) => (
+                <RallyCard key={rally.id} rally={rally} hasTeam={teamRallyIds.has(rally.id)} />
+              ))}
+          </div>
+        </section>
+      )}
     </PageContainer>
   );
 };

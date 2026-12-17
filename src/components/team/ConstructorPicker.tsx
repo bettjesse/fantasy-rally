@@ -38,7 +38,7 @@ const ConstructorPicker = ({
               selected ? 'border-green-500/70 bg-green-500/10' : 'border-gray-800 bg-[#1A1A1A]'
             }`}
           >
-            <RallyCar livery={liveryFor(m.name)} className="w-20 shrink-0" />
+            <RallyCar livery={liveryFor(m.name)} team={m.name} className="w-20 shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-white font-semibold">{m.name}</span>

@@ -1,12 +1,25 @@
-import type { Livery } from '../../utils/livery';
+import { carImageFor, type Livery } from '../../utils/livery';
 
 interface RallyCarProps {
   // No livery draws an empty grey outline, used for empty slots
   livery?: Livery;
+  team?: string;
   className?: string;
 }
 
-const RallyCar = ({ livery, className = 'w-24' }: RallyCarProps) => {
+const RallyCar = ({ livery, team, className = 'w-24' }: RallyCarProps) => {
+  const image = carImageFor(team);
+  if (image) {
+    return (
+      <img
+        src={image}
+        alt=""
+        aria-hidden="true"
+        className={`${className} max-h-full aspect-[2.2/1] object-contain`}
+      />
+    );
+  }
+
   const body = livery?.body ?? 'transparent';
   const accent = livery?.accent ?? 'transparent';
   const outline = livery ? 'rgba(255,255,255,0.45)' : '#4b5563';

@@ -25,4 +25,6 @@ const Badge = ({ children, variant = 'gray', title }: BadgeProps) => (
   </span>
 );
 
+
+
 export default Badge;

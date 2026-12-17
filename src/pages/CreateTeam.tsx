@@ -19,7 +19,7 @@ import LinkButton from '../components/common/LinkButton';
 import TeamSummary from '../components/team/TeamSummary';
 import ConstructorPicker from '../components/team/ConstructorPicker';
 import DriverPicker from '../components/team/DriverPicker';
-import { formatPrice, MAX_BUDGET, MAX_DRIVERS, scrollToId } from '../utils/team';
+import { formatPrice, MAX_BUDGET, MAX_DRIVERS, MAX_PER_TEAM, overTeamLimit, scrollToId, teamCount } from '../utils/team';
 
 const CreateTeam = () => {
   const rallyId = Number(useParams<{ rallyId: string }>().rallyId) || 0;
@@ -75,13 +75,15 @@ const CreateTeam = () => {
     .map((id) => drivers.find((d) => d.id === id))
     .filter((d): d is Driver => d !== undefined);
   const selectedManufacturerObject = manufacturers.find((m) => m.id === selectedManufacturer);
-  const complete = selectedDrivers.length === MAX_DRIVERS && selectedManufacturer !== null && remaining >= 0;
+  const tooManyFromTeam = overTeamLimit(selectedDriverObjects);
+  const complete =
+    selectedDrivers.length === MAX_DRIVERS && selectedManufacturer !== null && remaining >= 0 && !tooManyFromTeam;
   const saving = createTeam.isPending || updateTeam.isPending;
 
   // Warn when the money left can't fill the empty slots even with the cheapest drivers
   const slotsLeft = MAX_DRIVERS - selectedDrivers.length;
   const cheapestFill = drivers
-    .filter((d) => !selectedDrivers.includes(d.id))
+    .filter((d) => !selectedDrivers.includes(d.id) && teamCount(d, selectedDriverObjects) < MAX_PER_TEAM)
     .map((d) => d.price)
     .sort((a, b) => a - b)
     .slice(0, slotsLeft)
@@ -95,7 +97,8 @@ const CreateTeam = () => {
     setMessage(null);
     setSelectedDrivers((prev) => {
       if (prev.includes(driver.id)) return prev.filter((id) => id !== driver.id);
-      if (prev.length >= MAX_DRIVERS || driver.price > remaining) return prev;
+      const picked = drivers.filter((d) => prev.includes(d.id));
+      if (prev.length >= MAX_DRIVERS || driver.price > remaining || teamCount(driver, picked) >= MAX_PER_TEAM) return prev;
       return [...prev, driver.id];
     });
   };
@@ -191,8 +194,12 @@ const CreateTeam = () => {
                   </button>
                   {!complete && (
                     <p className="text-gray-500 text-xs text-center">
-                      {remaining < 0
+                      {selectedDrivers.length > MAX_DRIVERS
+                        ? `Teams now have ${MAX_DRIVERS} drivers: remove ${selectedDrivers.length - MAX_DRIVERS}.`
+                        : remaining < 0
                         ? 'Remove someone to get back under budget.'
+                        : tooManyFromTeam
+                        ? `Max ${MAX_PER_TEAM} drivers from the same team: swap one out.`
                         : `Still to pick: ${[
                             selectedManufacturer === null ? '1 constructor' : '',
                             selectedDrivers.length < MAX_DRIVERS
@@ -263,11 +270,13 @@ const CreateTeam = () => {
                   </span>
                 </h2>
                 <p className="text-gray-400 text-sm mb-4">
-                  You can't afford all the top drivers: mix a few stars with cheaper picks.
+                  You can't afford all the top drivers: mix a few stars with cheaper picks. Max {MAX_PER_TEAM} drivers
+                  from the same team.
                 </p>
                 <DriverPicker
                   drivers={drivers}
                   selectedIds={selectedDrivers}
+                  selectedDrivers={selectedDriverObjects}
                   selectedManufacturerId={selectedManufacturer}
                   remaining={remaining}
                   onToggle={toggleDriver}

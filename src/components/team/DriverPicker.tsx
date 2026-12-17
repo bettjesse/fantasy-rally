@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Driver } from '../../services/teamService';
-import { formatPrice, MAX_DRIVERS } from '../../utils/team';
+import { formatPrice, MAX_DRIVERS, MAX_PER_TEAM, teamCount } from '../../utils/team';
 import { inputClass } from '../../utils/styles';
 import UnconfirmedBadge from '../common/UnconfirmedBadge';
 import PickButton from './PickButton';
@@ -18,19 +18,28 @@ const sorters: Record<Sort, (a: Driver, b: Driver) => number> = {
 interface DriverPickerProps {
   drivers: Driver[];
   selectedIds: number[];
+  selectedDrivers: Driver[];
   selectedManufacturerId: number | null;
   remaining: number;
   onToggle: (d: Driver) => void;
 }
 
-const DriverPicker = ({ drivers, selectedIds, selectedManufacturerId, remaining, onToggle }: DriverPickerProps) => {
+const DriverPicker = ({
+  drivers,
+  selectedIds,
+  selectedDrivers,
+  selectedManufacturerId,
+  remaining,
+  onToggle,
+}: DriverPickerProps) => {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort>('price-desc');
   const term = search.toLowerCase();
   const full = selectedIds.length >= MAX_DRIVERS;
   const shown = drivers
     .filter((d) => d.name.toLowerCase().includes(term) || d.team.toLowerCase().includes(term))
-    .sort(sorters[sort]);
+    .sort(sorters[sort])
+    .sort((a, b) => Number(selectedIds.includes(b.id)) - Number(selectedIds.includes(a.id)));
 
   return (
     <div>
@@ -60,6 +69,7 @@ const DriverPicker = ({ drivers, selectedIds, selectedManufacturerId, remaining,
           const selected = selectedIds.includes(d.id);
           let blocked: string | undefined;
           if (full) blocked = `${MAX_DRIVERS} drivers picked`;
+          else if (teamCount(d, selectedDrivers) >= MAX_PER_TEAM) blocked = `${MAX_PER_TEAM} ${d.team} drivers picked`;
           else if (d.price > remaining) blocked = `Need ${formatPrice(d.price - remaining)} more`;
           return (
             <li
@@ -68,7 +78,7 @@ const DriverPicker = ({ drivers, selectedIds, selectedManufacturerId, remaining,
                 selected ? 'border-green-500/70 bg-green-500/10' : 'border-gray-800 bg-[#1A1A1A]'
               }`}
             >
-              <RallyCar livery={liveryFor(d.team)} className="w-16 shrink-0" />
+              <RallyCar livery={liveryFor(d.team)} team={d.team} className="w-16 shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-white font-semibold">{d.name}</span>

@@ -21,7 +21,7 @@ The dev server proxies `/api/*` to `localhost:8080` (see `vite.config.ts`), so t
 |---|---|
 | `/` | Home with countdown to the next team lock |
 | `/dashboard` | 2027 calendar: create/edit team per rally |
-| `/create-team/:rallyId` | Team picker (5 drivers + 1 constructor, $100M), edit until the rally starts |
+| `/create-team/:rallyId` | Team picker (4 drivers, max 2 per team, + 1 constructor, $100M), edit until the rally starts |
 | `/my-teams` | Your teams and points |
 | `/rallies/:id` | Results, constructor points, fantasy leaderboard |
 | `/standings` | Season standings |

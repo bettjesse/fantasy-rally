@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLogin } from '../hooks/useLogin';
+import AuthShowcase from '../components/auth/AuthShowcase';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -21,8 +22,9 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A0E17] px-4">
-      <div className="max-w-md w-full bg-[#1A1A1A] rounded-lg shadow-xl p-8">
+    <div className="min-h-[calc(100vh-4.5rem)] flex bg-[#0A0E17]">
+      <div className="w-full md:w-1/2 flex items-center justify-center px-4 py-12">
+      <div className="max-w-md w-full bg-[#1A1A1A] rounded-lg shadow-xl p-8 border border-gray-800">
         <h2 className="text-3xl font-bold text-white text-center mb-8">Login to WRC Fantasy</h2>
         
         {isError && (
@@ -81,6 +83,12 @@ const Login: React.FC = () => {
           </Link>
         </p>
       </div>
+      </div>
+      <AuthShowcase
+        image="/images/safari.jpeg"
+        title="Back on the stages"
+        text="Your team, your league and the next round are waiting. Log in and get to the start line."
+      />
     </div>
   );
 };

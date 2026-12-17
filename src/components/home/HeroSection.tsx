@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SoundButton from '../common/SoundButton';
 
 interface CtaButton {
 text: string;
@@ -15,9 +16,15 @@ ctaButtons: CtaButton[];
 const HeroSection = ({ title, description, ctaButtons }: HeroSectionProps) => {
 return (
   <div className="relative w-full bg-[#0A0E17] overflow-hidden">
-    {/* Red paint splatter effect */}
-    <div className="absolute top-0 right-0 w-1/3 h-full z-10 bg-contain bg-no-repeat bg-right" 
-         style={{ backgroundImage: 'url(/images/red-splatter.png)' }}>
+    {/* Red glow behind the hero */}
+    <div className="absolute -top-40 -right-40 w-[40rem] h-[40rem] rounded-full bg-[#FF3A2F]/15 blur-3xl z-0" />
+    <div className="hidden lg:block absolute inset-y-0 right-0 w-3/5 z-10">
+      <img
+        src="/images/wrc-banner.jpeg"
+        alt="WRC Rally Car"
+        className="w-full h-full object-cover object-[35%_center]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0A0E17] from-5% via-[#0A0E17]/40 to-transparent" />
     </div>
     
     <div className="container mx-auto px-4 py-16 md:py-24 relative z-20">
@@ -50,13 +57,14 @@ return (
               </Link>
             ))}
           </div>
+          <SoundButton src="/sounds/stage.mp3" label="Hear the stage" volume={0.6} className="mt-6" />
         </div>
         
-        <div className="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center">
+        <div className="lg:hidden">
           <img 
             src="/images/wrc-banner.jpeg" 
             alt="WRC Rally Car" 
-            className="max-h-full object-contain z-10"
+            className="w-full h-56 object-cover object-[40%_center] rounded-lg"
           />
         </div>
       </div>

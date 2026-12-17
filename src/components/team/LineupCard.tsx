@@ -12,6 +12,8 @@ interface LineupCardProps {
   actionAriaLabel?: string;
   onAction?: () => void;
   removable?: boolean;
+  // Large tile that stretches to fill its column
+  featured?: boolean;
 }
 
 const LineupCard = ({
@@ -23,27 +25,41 @@ const LineupCard = ({
   actionAriaLabel,
   onAction,
   removable,
+  featured,
 }: LineupCardProps) => {
   const livery = liveryFor(team);
   const filled = title !== undefined;
 
   return (
-    <div className="flex flex-col items-stretch">
+    <div className={`flex flex-col items-stretch ${featured ? 'flex-1' : ''}`}>
       <div
-        className={`rounded-lg overflow-hidden border ${filled ? 'border-gray-700' : 'border-dashed border-gray-700'}`}
+        className={`rounded-lg overflow-hidden border flex flex-col ${featured ? 'flex-1' : ''} ${
+          filled ? 'border-gray-700' : 'border-dashed border-gray-700'
+        }`}
       >
-        <div className="h-20 flex items-center justify-center px-2 bg-gradient-to-b from-slate-600/50 to-[#0A0E17]">
-          <RallyCar livery={livery} className="w-full max-w-28" />
+        <div
+          className={`flex items-center justify-center bg-gradient-to-b from-slate-600/50 to-[#0A0E17] ${
+            featured ? 'flex-1 min-h-40 px-6 py-4' : 'h-24 px-2'
+          }`}
+        >
+          <RallyCar livery={livery} team={team} className={featured ? 'w-full max-w-md' : 'w-full'} />
         </div>
         {filled ? (
           <>
             <div
-              className="bg-white text-[#0A0E17] text-center text-[11px] sm:text-xs font-bold tracking-tight h-7 leading-7 px-0.5 truncate"
+              className={`bg-white text-[#0A0E17] text-center font-bold tracking-tight px-1 truncate ${
+                featured ? 'text-lg h-10 leading-10' : 'text-[11px] sm:text-xs h-7 leading-7'
+              }`}
               title={title}
             >
               {title}
             </div>
-            <div className="bg-gray-200 text-gray-700 text-center text-xs font-semibold h-5 leading-5" title={team}>
+            <div
+              className={`bg-gray-200 text-gray-700 text-center font-semibold ${
+                featured ? 'text-sm h-7 leading-7' : 'text-xs h-5 leading-5'
+              }`}
+              title={team}
+            >
               {formatPrice(price ?? 0)}
             </div>
           </>
