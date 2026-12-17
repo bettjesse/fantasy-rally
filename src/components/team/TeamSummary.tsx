@@ -57,7 +57,7 @@ const TeamSummary = ({
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-5">
         <section className="flex flex-col">
           <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">Constructor</h3>
           <LineupCard
@@ -73,11 +73,11 @@ const TeamSummary = ({
           />
         </section>
 
-        <section>
+        <section className="flex flex-col">
           <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">
             Drivers ({drivers.length}/{MAX_DRIVERS})
           </h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex-1 grid grid-cols-2 xl:grid-cols-4 gap-3">
             {drivers.map((d) => (
               <LineupCard
                 key={d.id}

@@ -12,6 +12,8 @@ import {
 } from '../services/teamService';
 import type { CreateTeamInput, Team } from '../services/teamService';
 import { ApiException } from '../services/api';
+import { simulate } from '../services/simulationService';
+import type { SimulateInput, Simulation } from '../services/simulationService';
 
 export const useRallies = () => useQuery({ queryKey: ['rallies'], queryFn: getRallies });
 
@@ -63,3 +65,6 @@ export const useAutofillTeam = () =>
   useMutation<number[], ApiException, { rallyId: number; manufacturerId: number }>({
     mutationFn: ({ rallyId, manufacturerId }) => autofillTeam(rallyId, manufacturerId),
   });
+
+export const useSimulation = () =>
+  useMutation<Simulation, ApiException, SimulateInput>({ mutationFn: simulate });

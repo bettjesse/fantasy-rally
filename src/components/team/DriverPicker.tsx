@@ -64,7 +64,7 @@ const DriverPicker = ({
         </select>
       </div>
 
-      <ul className="space-y-2">
+      <ul className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
         {shown.map((d) => {
           const selected = selectedIds.includes(d.id);
           let blocked: string | undefined;
@@ -105,7 +105,7 @@ const DriverPicker = ({
             </li>
           );
         })}
-        {shown.length === 0 && <li className="text-gray-500 text-sm p-3">No drivers match “{search}”.</li>}
+        {shown.length === 0 && <li className="col-span-full text-gray-500 text-sm p-3">No drivers match “{search}”.</li>}
       </ul>
     </div>
   );

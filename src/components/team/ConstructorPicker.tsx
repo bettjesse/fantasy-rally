@@ -26,7 +26,7 @@ const ConstructorPicker = ({
   const sorted = [...manufacturers].sort((a, b) => b.price - a.price);
 
   return (
-    <ul className="space-y-3">
+    <ul className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
       {sorted.map((m) => {
         const selected = m.id === selectedId;
         const shortfall = m.price - selectedPrice - remaining;
@@ -34,15 +34,17 @@ const ConstructorPicker = ({
         return (
           <li
             key={m.id}
-            className={`flex items-center gap-4 rounded-lg border p-4 transition-colors ${
+            className={`w-64 shrink-0 snap-start flex flex-col gap-3 rounded-lg border p-4 transition-colors ${
               selected ? 'border-green-500/70 bg-green-500/10' : 'border-gray-800 bg-[#1A1A1A]'
             }`}
           >
-            <RallyCar livery={liveryFor(m.name)} team={m.name} className="w-20 shrink-0" />
+            <div className="h-24 flex items-center justify-center rounded-md bg-gradient-to-b from-slate-600/40 to-transparent">
+              <RallyCar livery={liveryFor(m.name)} team={m.name} className="w-48" />
+            </div>
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-white font-semibold">{m.name}</span>
-                {selected && <span className="text-green-400 text-xs font-semibold">✓ Your constructor</span>}
+                {selected && <span className="text-green-400 text-xs font-semibold">✓ Yours</span>}
                 {!m.confirmed && <UnconfirmedBadge />}
               </div>
               <div className="text-gray-400 text-sm">{m.car}</div>
@@ -52,7 +54,7 @@ const ConstructorPicker = ({
                   : 'Drivers not announced yet'}
               </div>
             </div>
-            <div className="text-right shrink-0 space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <div className="text-white font-bold">{formatPrice(m.price)}</div>
               <PickButton
                 text={selectedId ? 'Switch' : 'Select'}

@@ -21,7 +21,7 @@ const PickButton = ({ text, ariaLabel, selected, blockedReason, onClick }: PickB
     );
   }
   if (blockedReason) {
-    return <span className="min-w-24 inline-block text-center text-xs text-gray-400 py-2">{blockedReason}</span>;
+    return <span className="w-24 inline-block text-center text-xs text-gray-400 py-1">{blockedReason}</span>;
   }
   return (
     <button

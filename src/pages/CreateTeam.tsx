@@ -19,6 +19,7 @@ import LinkButton from '../components/common/LinkButton';
 import TeamSummary from '../components/team/TeamSummary';
 import ConstructorPicker from '../components/team/ConstructorPicker';
 import DriverPicker from '../components/team/DriverPicker';
+import SimulationPanel from '../components/team/SimulationPanel';
 import { formatPrice, MAX_BUDGET, MAX_DRIVERS, MAX_PER_TEAM, overTeamLimit, scrollToId, teamCount } from '../utils/team';
 
 const CreateTeam = () => {
@@ -148,6 +149,7 @@ const CreateTeam = () => {
 
   return (
     <PageContainer
+      wide
       title={`${isEdit ? 'Edit' : 'Create'} your team`}
       subtitle={`Round ${rally.data.round}: ${rally.data.name} • ${formatDateRange(rally.data.start_date, rally.data.end_date)}`}
       actions={
@@ -244,9 +246,21 @@ const CreateTeam = () => {
           </div>
         </div>
 
+        {selectedManufacturerObject && selectedDrivers.length === MAX_DRIVERS && (
+          <SimulationPanel
+            key={`${selectedManufacturerObject.id}-${selectedDrivers.join(',')}`}
+            rallyId={rallyId}
+            rallyName={rally.data.name}
+            manufacturerId={selectedManufacturerObject.id}
+            manufacturerName={selectedManufacturerObject.name}
+            driverIds={selectedDrivers}
+            drivers={drivers}
+          />
+        )}
+
         <div>
           {open ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div className="space-y-10">
               <section id="step-constructor" className="scroll-mt-4">
                 <h2 className="text-white text-xl font-bold">1. Choose a constructor</h2>
                 <p className="text-gray-400 text-sm mb-4">

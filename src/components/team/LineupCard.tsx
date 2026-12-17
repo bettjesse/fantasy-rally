@@ -12,7 +12,7 @@ interface LineupCardProps {
   actionAriaLabel?: string;
   onAction?: () => void;
   removable?: boolean;
-  // Large tile that stretches to fill its column
+  // Large tile with a bigger car and name strip
   featured?: boolean;
 }
 
@@ -31,15 +31,15 @@ const LineupCard = ({
   const filled = title !== undefined;
 
   return (
-    <div className={`flex flex-col items-stretch ${featured ? 'flex-1' : ''}`}>
+    <div className="flex flex-1 flex-col items-stretch">
       <div
-        className={`rounded-lg overflow-hidden border flex flex-col ${featured ? 'flex-1' : ''} ${
+        className={`flex-1 rounded-lg overflow-hidden border flex flex-col ${
           filled ? 'border-gray-700' : 'border-dashed border-gray-700'
         }`}
       >
         <div
-          className={`flex items-center justify-center bg-gradient-to-b from-slate-600/50 to-[#0A0E17] ${
-            featured ? 'flex-1 min-h-40 px-6 py-4' : 'h-24 px-2'
+          className={`flex-1 flex items-center justify-center bg-gradient-to-b from-slate-600/50 to-[#0A0E17] ${
+            featured ? 'min-h-40 px-6 py-4' : 'min-h-24 px-2'
           }`}
         >
           <RallyCar livery={livery} team={team} className={featured ? 'w-full max-w-md' : 'w-full'} />
