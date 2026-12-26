@@ -11,7 +11,7 @@ const liveries: Record<string, Livery> = {
   'M-Sport Ford': { body: '#1d4fa8', accent: '#ffffff' },
   'Project Rally One': { body: '#1f8f55', accent: '#f5f5f5' },
   'PH Sport Lancia': { body: '#e8e8e8', accent: '#0047ab' },
-  'Toksport Skoda': { body: '#0e3a2f', accent: '#78faae' },
+  'Toksport Skoda': { body: '#f5f5f5', accent: '#3fc35a' },
 };
 
 const carImages: Record<string, string> = {
