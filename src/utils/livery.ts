@@ -21,6 +21,7 @@ const carImages: Record<string, string> = {
   'M-Sport Ford': '/images/ford.png',
   'Project Rally One': '/images/rally-one.png',
   'PH Sport Lancia': '/images/lancia.png',
+  'Toksport Skoda': '/images/skoda.png',
 };
 
 export const allCarImages = Object.values(carImages);
