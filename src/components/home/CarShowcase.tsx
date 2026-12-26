@@ -16,11 +16,11 @@ const CarShowcase = () => {
         Pick one constructor per rally. It scores the points of its best two drivers.
       </p>
       <SoundButton src="/sounds/antilag.mp3" label="Anti-lag sound" iconOnly className="mt-4 mb-8" />
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="-mx-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-3 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pb-0">
         {sorted.map((m) => (
           <div
             key={m.id}
-            className="rounded-xl overflow-hidden border border-gray-800 bg-[#1A1A1A] transition-transform hover:-translate-y-1"
+            className="w-[72%] shrink-0 snap-start md:w-[calc((100%-32px)/3)] lg:w-[calc(25%-12px)] rounded-xl overflow-hidden border border-gray-800 bg-[#1A1A1A] transition-transform hover:-translate-y-1"
           >
             <div className="h-32 flex items-center justify-center px-3 bg-gradient-to-b from-slate-600/50 to-[#0A0E17]">
               <RallyCar livery={liveryFor(m.name)} team={m.name} className="w-full" />
