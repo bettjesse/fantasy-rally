@@ -7,6 +7,7 @@ import { sortByStart } from '../../utils/rally';
 import { inputClass, primaryButtonClass } from '../../utils/styles';
 import ErrorMessage from '../common/ErrorMessage';
 import Spinner from '../common/Spinner';
+import PricePanel from './PricePanel';
 
 type Row = Omit<ResultInput, 'driver_id'>;
 type NumberField = Exclude<keyof Row, 'not_nominated'>;
@@ -135,6 +136,8 @@ const ResultsAdmin = () => {
       <button type="button" onClick={onSave} disabled={save.isPending || !rallyId} className={primaryButtonClass}>
         {save.isPending ? 'Saving...' : 'Save results'}
       </button>
+
+      {rallyId > 0 && <PricePanel rallyId={rallyId} hasResults={savedIds.size > 0} />}
     </div>
   );
 };

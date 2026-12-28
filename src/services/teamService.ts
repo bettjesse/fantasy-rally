@@ -21,6 +21,8 @@ export interface Driver {
   manufacturer_id: number | null;
   team: string;
   price: number;
+  // How much the price moved after the latest rally
+  price_change: number;
   confirmed: boolean;
   created_at: string;
   updated_at: string;

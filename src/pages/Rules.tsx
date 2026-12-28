@@ -26,6 +26,11 @@ const Rules = () => (
           <li>For every rally, pick <strong className="text-white">4 drivers</strong> and <strong className="text-white">1 constructor</strong>, with at most <strong className="text-white">2 drivers from the same team</strong>.</li>
           <li>You have a budget of <strong className="text-white">$100M</strong>. Each driver and constructor has a price.</li>
           <li>Pick one of your drivers as <strong className="text-white">captain</strong>: their points count <strong className="text-white">double</strong>.</li>
+          <li>
+            <strong className="text-white">Prices move with form.</strong> After each rally, drivers who score more than
+            their price suggests get up to $2M more expensive, and those who disappoint get up to $2M cheaper. Arrows (▲▼)
+            show the latest change. Spot a driver on the rise early!
+          </li>
           <li>You can edit your team as often as you like until the rally starts. Then it's locked.</li>
           <li>Drivers marked <em>Unconfirmed</em> are expected to race in 2027 but haven't been officially announced.</li>
           <li>Create a private league and share its code to compete with friends.</li>

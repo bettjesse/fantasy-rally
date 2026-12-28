@@ -37,6 +37,32 @@ export interface RallyInput {
   super_sunday_void: boolean;
 }
 
+export interface PriceMove {
+  driver_id: number;
+  name: string;
+  team: string;
+  points: number;
+  expected: number;
+  old_price: number;
+  change: number;
+  new_price: number;
+}
+
+export interface PriceReport {
+  applied: boolean;
+  moves: PriceMove[];
+}
+
+export const getPricePreview = async (rallyId: number): Promise<PriceReport> => {
+  const { prices } = await apiRequest<{ prices: PriceReport }>(`/api/admin/rallies/${rallyId}/prices`);
+  return prices;
+};
+
+export const applyPrices = async (rallyId: number): Promise<PriceReport> => {
+  const { prices } = await apiRequest<{ prices: PriceReport }>(`/api/admin/rallies/${rallyId}/prices`, { method: 'POST' });
+  return prices;
+};
+
 export const saveRallyResults = async (rallyId: number, results: ResultInput[]): Promise<Result[]> => {
   const data = await apiRequest<{ results: Result[] }>(`/api/admin/rallies/${rallyId}/results`, {
     method: 'POST',

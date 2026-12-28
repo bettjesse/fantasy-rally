@@ -1,6 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  applyPrices,
   createDriver,
+  getPricePreview,
   createManufacturer,
   deleteResult,
   saveRallyResults,
@@ -8,12 +10,12 @@ import {
   updateManufacturer,
   updateRally,
 } from '../services/adminService';
-import type { DriverInput, ManufacturerInput, RallyInput, ResultInput } from '../services/adminService';
+import type { DriverInput, ManufacturerInput, PriceReport, RallyInput, ResultInput } from '../services/adminService';
 import type { Result } from '../services/resultsService';
 import { ApiException } from '../services/api';
 
 // Scores feed every leaderboard/standings view, so refresh them all after results change
-const SCORE_QUERY_KEYS = ['results', 'leaderboard', 'manufacturer-standings', 'standings', 'league', 'leagues', 'team', 'teams'];
+const SCORE_QUERY_KEYS = ['results', 'leaderboard', 'manufacturer-standings', 'standings', 'league', 'leagues', 'team', 'teams', 'price-preview'];
 
 export const useSaveResults = () => {
   const queryClient = useQueryClient();
@@ -72,6 +74,25 @@ export const useUpdateRally = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['rallies'] });
       queryClient.invalidateQueries({ queryKey: ['rally'] });
+    },
+  });
+};
+
+export const usePricePreview = (rallyId: number, enabled: boolean) =>
+  useQuery<PriceReport, ApiException>({
+    queryKey: ['price-preview', rallyId],
+    queryFn: () => getPricePreview(rallyId),
+    enabled: enabled && rallyId > 0,
+    retry: false,
+  });
+
+export const useApplyPrices = () => {
+  const queryClient = useQueryClient();
+  return useMutation<PriceReport, ApiException, number>({
+    mutationFn: applyPrices,
+    onSuccess: (report, rallyId) => {
+      queryClient.setQueryData(['price-preview', rallyId], report);
+      queryClient.invalidateQueries({ queryKey: ['drivers'] });
     },
   });
 };

@@ -93,7 +93,17 @@ const DriverPicker = ({
                 )}
               </div>
               <div className="text-right shrink-0 space-y-2">
-                <div className="text-white font-bold">{formatPrice(d.price)}</div>
+                <div className="text-white font-bold whitespace-nowrap">
+                  {formatPrice(d.price)}
+                  {d.price_change !== 0 && (
+                    <span
+                      className={`ml-1 text-xs ${d.price_change > 0 ? 'text-green-400' : 'text-red-400'}`}
+                      title="Price change after the last rally"
+                    >
+                      {d.price_change > 0 ? `▲${d.price_change}` : `▼${-d.price_change}`}
+                    </span>
+                  )}
+                </div>
                 <PickButton
                   text="Add"
                   ariaLabel={selected ? `Remove ${d.name}` : `Add ${d.name}`}
