@@ -69,7 +69,7 @@ const TeamSummary = ({
             title={manufacturer?.name}
             team={manufacturer?.name}
             price={manufacturer?.price}
-            emptyLabel="No constructor"
+            emptyLabel={editable ? 'Choose constructor' : 'No constructor'}
             actionLabel={editable ? (manufacturer ? 'Remove' : 'Choose') : undefined}
             actionAriaLabel={manufacturer ? `Remove ${manufacturer.name}` : 'Choose constructor'}
             removable={manufacturer !== undefined}
@@ -107,7 +107,7 @@ const TeamSummary = ({
             {Array.from({ length: Math.max(0, MAX_DRIVERS - drivers.length) }, (_, i) => (
               <LineupCard
                 key={`empty-${i}`}
-                emptyLabel="Empty"
+                emptyLabel={editable ? 'Add driver' : 'Empty'}
                 actionLabel={editable ? 'Add' : undefined}
                 actionAriaLabel="Add a driver"
                 onAction={() => scrollToId('step-drivers')}

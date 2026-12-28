@@ -37,11 +37,37 @@ const LineupCard = ({
   const livery = liveryFor(team);
   const filled = title !== undefined;
 
+  if (!filled) {
+    const content = (
+      <>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-gray-600 text-xl leading-none text-gray-400 transition-colors group-hover:border-[#FF3A2F] group-hover:text-white">
+          +
+        </span>
+        <span className="text-sm text-gray-400 transition-colors group-hover:text-white">{emptyLabel}</span>
+      </>
+    );
+    const tileClass = `group flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-700 bg-[#0A0E17]/40 p-3 transition-colors ${
+      featured ? 'min-h-40' : 'min-h-32'
+    }`;
+    return onAction && actionLabel ? (
+      <button
+        type="button"
+        onClick={onAction}
+        aria-label={actionAriaLabel ?? actionLabel}
+        className={`${tileClass} hover:border-[#FF3A2F] hover:bg-[#FF3A2F]/5`}
+      >
+        {content}
+      </button>
+    ) : (
+      <div className={tileClass}>{content}</div>
+    );
+  }
+
   return (
     <div className="flex flex-1 flex-col items-stretch">
       <div
         className={`flex-1 rounded-lg overflow-hidden border flex flex-col ${
-          captain ? 'border-yellow-400' : filled ? 'border-gray-700' : 'border-dashed border-gray-700'
+          captain ? 'border-yellow-400' : 'border-gray-700'
         }`}
       >
         <div
@@ -73,28 +99,22 @@ const LineupCard = ({
           )}
           <RallyCar livery={livery} team={team} className={featured ? 'w-full max-w-md' : 'w-full'} />
         </div>
-        {filled ? (
-          <>
-            <div
-              className={`bg-white text-[#0A0E17] text-center font-bold tracking-tight px-1 truncate ${
-                featured ? 'text-lg h-10 leading-10' : 'text-[11px] sm:text-xs h-7 leading-7'
-              }`}
-              title={title}
-            >
-              {title}
-            </div>
-            <div
-              className={`bg-gray-200 text-gray-700 text-center font-semibold ${
-                featured ? 'text-sm h-7 leading-7' : 'text-xs h-5 leading-5'
-              }`}
-              title={team}
-            >
-              {formatPrice(price ?? 0)}
-            </div>
-          </>
-        ) : (
-          <div className="bg-[#1A1A1A] text-gray-500 text-center text-xs h-12 leading-[3rem]">{emptyLabel}</div>
-        )}
+        <div
+          className={`bg-white text-[#0A0E17] text-center font-bold tracking-tight px-1 truncate ${
+            featured ? 'text-lg h-10 leading-10' : 'text-[11px] sm:text-xs h-7 leading-7'
+          }`}
+          title={title}
+        >
+          {title}
+        </div>
+        <div
+          className={`bg-gray-200 text-gray-700 text-center font-semibold ${
+            featured ? 'text-sm h-7 leading-7' : 'text-xs h-5 leading-5'
+          }`}
+          title={team}
+        >
+          {formatPrice(price ?? 0)}
+        </div>
       </div>
       {onAction && actionLabel && (
         <button
