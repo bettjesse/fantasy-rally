@@ -25,6 +25,7 @@ const Rules = () => (
         <ul className="list-disc pl-5 space-y-2 text-gray-300">
           <li>For every rally, pick <strong className="text-white">4 drivers</strong> and <strong className="text-white">1 constructor</strong>, with at most <strong className="text-white">2 drivers from the same team</strong>.</li>
           <li>You have a budget of <strong className="text-white">$100M</strong>. Each driver and constructor has a price.</li>
+          <li>Pick one of your drivers as <strong className="text-white">captain</strong>: their points count <strong className="text-white">double</strong>.</li>
           <li>You can edit your team as often as you like until the rally starts. Then it's locked.</li>
           <li>Drivers marked <em>Unconfirmed</em> are expected to race in 2027 but haven't been officially announced.</li>
           <li>Create a private league and share its code to compete with friends.</li>
@@ -53,7 +54,8 @@ const Rules = () => (
         <p className="text-gray-300">
           Your driver wins the rally (25), is fastest on Super Sunday (5) and wins the Power Stage (5): <strong className="text-white">35 points</strong>.
           If his teammate finishes 2nd in WRC1 (17) and you picked their constructor, the constructor adds 35 + 17 ={' '}
-          <strong className="text-white">52 points</strong>.
+          <strong className="text-white">52 points</strong>. Make the winner your captain and he scores{' '}
+          <strong className="text-white">70</strong> instead of 35.
         </p>
       </Card>
     </div>

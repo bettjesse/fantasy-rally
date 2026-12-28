@@ -14,6 +14,10 @@ interface LineupCardProps {
   removable?: boolean;
   // Large tile with a bigger car and name strip
   featured?: boolean;
+  captain?: boolean;
+  // Shows a captain toggle on the car when set
+  onCaptain?: () => void;
+  captainAriaLabel?: string;
 }
 
 const LineupCard = ({
@@ -26,6 +30,9 @@ const LineupCard = ({
   onAction,
   removable,
   featured,
+  captain,
+  onCaptain,
+  captainAriaLabel,
 }: LineupCardProps) => {
   const livery = liveryFor(team);
   const filled = title !== undefined;
@@ -34,14 +41,36 @@ const LineupCard = ({
     <div className="flex flex-1 flex-col items-stretch">
       <div
         className={`flex-1 rounded-lg overflow-hidden border flex flex-col ${
-          filled ? 'border-gray-700' : 'border-dashed border-gray-700'
+          captain ? 'border-yellow-400' : filled ? 'border-gray-700' : 'border-dashed border-gray-700'
         }`}
       >
         <div
-          className={`flex-1 flex items-center justify-center bg-gradient-to-b from-slate-600/50 to-[#0A0E17] ${
+          className={`relative flex-1 flex items-center justify-center bg-gradient-to-b from-slate-600/50 to-[#0A0E17] ${
             featured ? 'min-h-40 px-6 py-4' : 'min-h-24 px-2'
           }`}
         >
+          {onCaptain ? (
+            <button
+              type="button"
+              onClick={onCaptain}
+              aria-label={captainAriaLabel}
+              aria-pressed={captain}
+              title={captain ? 'Captain: scores double' : 'Make captain (scores double)'}
+              className={`absolute top-1.5 left-1.5 z-10 h-7 min-w-7 px-1.5 rounded-full text-xs font-bold border transition-colors ${
+                captain
+                  ? 'bg-yellow-400 text-[#0A0E17] border-yellow-400'
+                  : 'bg-[#0A0E17]/70 text-gray-300 border-gray-500 hover:border-yellow-400 hover:text-yellow-300'
+              }`}
+            >
+              {captain ? 'C ×2' : 'C'}
+            </button>
+          ) : (
+            captain && (
+              <span className="absolute top-1.5 left-1.5 z-10 rounded-full bg-yellow-400 text-[#0A0E17] text-xs font-bold px-1.5 h-7 leading-7">
+                C ×2
+              </span>
+            )
+          )}
           <RallyCar livery={livery} team={team} className={featured ? 'w-full max-w-md' : 'w-full'} />
         </div>
         {filled ? (

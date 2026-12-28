@@ -49,6 +49,7 @@ export interface Team {
   manufacturer_id: number;
   manufacturer: Manufacturer;
   team_drivers: TeamDriver[];
+  captain_id: number | null;
   points: number;
   created_at: string;
   updated_at: string;
@@ -57,6 +58,7 @@ export interface Team {
 export interface TeamSelection {
   manufacturer_id: number;
   driver_ids: number[];
+  captain_id: number | null;
 }
 
 export interface CreateTeamInput extends TeamSelection {

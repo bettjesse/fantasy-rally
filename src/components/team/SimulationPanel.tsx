@@ -13,6 +13,7 @@ interface SimulationPanelProps {
   manufacturerId: number;
   manufacturerName: string;
   driverIds: number[];
+  captainId: number | null;
   drivers: Driver[];
 }
 
@@ -64,6 +65,7 @@ const SimulationPanel = ({
   manufacturerId,
   manufacturerName,
   driverIds,
+  captainId,
   drivers,
 }: SimulationPanelProps) => {
   const simulation = useSimulation();
@@ -75,7 +77,12 @@ const SimulationPanel = ({
   const inTeam = (id: number) => driverIds.includes(id);
 
   const run = () =>
-    simulation.mutate({ rally_id: rallyId, manufacturer_id: manufacturerId, driver_ids: driverIds });
+    simulation.mutate({
+      rally_id: rallyId,
+      manufacturer_id: manufacturerId,
+      driver_ids: driverIds,
+      ...(captainId !== null && { captain_id: captainId }),
+    });
 
   const result = (c: SimClassified) => (c.position > 0 ? place(c.position) : `DNF (SS${c.retired_on})`);
 
@@ -118,9 +125,18 @@ const SimulationPanel = ({
                 {sim.team.drivers.map((c) => (
                   <li key={c.driver_id} className="flex items-center gap-3 py-2 text-sm">
                     <RallyCar livery={liveryFor(byId.get(c.driver_id)?.team)} team={byId.get(c.driver_id)?.team} className="w-10 shrink-0" />
-                    <span className="flex-1 text-white truncate">{name(c.driver_id)}</span>
+                    <span className="flex-1 min-w-0 flex items-center gap-2">
+                      <span className="text-white truncate">{name(c.driver_id)}</span>
+                      {c.driver_id === sim.team.captain_id && (
+                        <span className="shrink-0 rounded-full bg-yellow-400 text-[#0A0E17] text-[10px] font-bold px-1.5 py-0.5">
+                          C ×2
+                        </span>
+                      )}
+                    </span>
                     <span className={c.position > 0 ? 'text-gray-300' : 'text-red-400'}>{result(c)}</span>
-                    <span className="w-14 text-right font-semibold text-white">{c.points.total} pts</span>
+                    <span className="w-14 text-right font-semibold text-white">
+                      {c.points.total * (c.driver_id === sim.team.captain_id ? 2 : 1)} pts
+                    </span>
                   </li>
                 ))}
                 <li className="flex items-center gap-3 py-2 text-sm">

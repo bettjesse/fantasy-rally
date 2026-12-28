@@ -36,6 +36,7 @@ const CreateTeam = () => {
 
   const [selectedDrivers, setSelectedDrivers] = useState<number[]>([]);
   const [selectedManufacturer, setSelectedManufacturer] = useState<number | null>(null);
+  const [captainId, setCaptainId] = useState<number | null>(null);
   const [message, setMessage] = useState<{
     text: string;
     variant: 'error' | 'success' | 'info';
@@ -49,6 +50,7 @@ const CreateTeam = () => {
     if (team) {
       setSelectedDrivers(team.team_drivers.map((td) => td.driver_id));
       setSelectedManufacturer(team.manufacturer_id);
+      setCaptainId(team.captain_id);
     }
   }, [team]);
 
@@ -77,8 +79,15 @@ const CreateTeam = () => {
     .filter((d): d is Driver => d !== undefined);
   const selectedManufacturerObject = manufacturers.find((m) => m.id === selectedManufacturer);
   const tooManyFromTeam = overTeamLimit(selectedDriverObjects);
+  // A captain who has been removed from the team no longer counts
+  const captain = captainId !== null && selectedDrivers.includes(captainId) ? captainId : null;
+  const captainName = selectedDriverObjects.find((d) => d.id === captain)?.name;
   const complete =
-    selectedDrivers.length === MAX_DRIVERS && selectedManufacturer !== null && remaining >= 0 && !tooManyFromTeam;
+    selectedDrivers.length === MAX_DRIVERS &&
+    selectedManufacturer !== null &&
+    captain !== null &&
+    remaining >= 0 &&
+    !tooManyFromTeam;
   const saving = createTeam.isPending || updateTeam.isPending;
 
   // Warn when the money left can't fill the empty slots even with the cheapest drivers
@@ -130,7 +139,7 @@ const CreateTeam = () => {
   const handleSubmit = () => {
     if (!complete || selectedManufacturer === null) {
       setMessage({
-        text: `Pick ${MAX_DRIVERS} drivers and 1 constructor within the ${formatPrice(MAX_BUDGET)} budget.`,
+        text: `Pick ${MAX_DRIVERS} drivers, a captain and 1 constructor within the ${formatPrice(MAX_BUDGET)} budget.`,
         variant: 'error',
       });
       return;
@@ -139,6 +148,7 @@ const CreateTeam = () => {
       rally_id: rallyId,
       manufacturer_id: selectedManufacturer,
       driver_ids: selectedDrivers,
+      captain_id: captain,
     };
     const mutation = isEdit ? updateTeam : createTeam;
     mutation.mutate(input, {
@@ -181,6 +191,11 @@ const CreateTeam = () => {
               budget={budget}
               editable={open}
               warning={open ? stuckWarning : undefined}
+              captainId={captain}
+              onSetCaptain={(d) => {
+                setMessage(null);
+                setCaptainId(d.id);
+              }}
               onRemoveDriver={toggleDriver}
               onRemoveManufacturer={() => setSelectedManufacturer(null)}
             >
@@ -207,9 +222,11 @@ const CreateTeam = () => {
                             selectedDrivers.length < MAX_DRIVERS
                               ? `${MAX_DRIVERS - selectedDrivers.length} driver(s)`
                               : '',
+                            captain === null ? 'a captain' : '',
                           ]
                             .filter(Boolean)
-                            .join(' and ')}`}
+                            .join(', ')
+                            .replace(/, ([^,]*)$/, ' and $1')}`}
                     </p>
                   )}
                   <div className="flex gap-2">
@@ -226,6 +243,7 @@ const CreateTeam = () => {
                       onClick={() => {
                         setSelectedDrivers([]);
                         setSelectedManufacturer(null);
+                        setCaptainId(null);
                         setMessage(null);
                       }}
                       className={secondaryButtonClass}
@@ -248,12 +266,13 @@ const CreateTeam = () => {
 
         {selectedManufacturerObject && selectedDrivers.length === MAX_DRIVERS && (
           <SimulationPanel
-            key={`${selectedManufacturerObject.id}-${selectedDrivers.join(',')}`}
+            key={`${selectedManufacturerObject.id}-${selectedDrivers.join(',')}-${captain ?? ''}`}
             rallyId={rallyId}
             rallyName={rally.data.name}
             manufacturerId={selectedManufacturerObject.id}
             manufacturerName={selectedManufacturerObject.name}
             driverIds={selectedDrivers}
+            captainId={captain}
             drivers={drivers}
           />
         )}
@@ -317,7 +336,8 @@ const CreateTeam = () => {
             </div>
             <div className="text-gray-400 text-xs">
               {selectedDrivers.length}/{MAX_DRIVERS} drivers ·{' '}
-              {selectedManufacturerObject ? selectedManufacturerObject.name : 'no constructor'}
+              {selectedManufacturerObject ? selectedManufacturerObject.name : 'no constructor'} ·{' '}
+              {captainName ? `captain ${captainName.split(' ').slice(-1)[0]}` : 'no captain'}
             </div>
             {stuckWarning && (
               <div className="text-yellow-300 text-xs">Not enough left for {slotsLeft} more driver(s)</div>

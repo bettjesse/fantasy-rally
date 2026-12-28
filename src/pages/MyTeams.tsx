@@ -73,7 +73,17 @@ const MyTeams = () => {
                 {team.team_drivers.map((td) => (
                   <li key={td.driver_id} className="flex items-center gap-3">
                     <RallyCar livery={liveryFor(td.driver.team)} team={td.driver.team} className="w-12 shrink-0" />
-                    <span className="flex-1 truncate">{td.driver.name}</span>
+                    <span className="flex-1 min-w-0 flex items-center gap-2">
+                      <span className="truncate">{td.driver.name}</span>
+                      {td.driver_id === team.captain_id && (
+                        <span
+                          className="shrink-0 rounded-full bg-yellow-400 text-[#0A0E17] text-[10px] font-bold px-1.5 py-0.5"
+                          title="Captain: scores double"
+                        >
+                          C
+                        </span>
+                      )}
+                    </span>
                     <span className="text-gray-500 text-xs truncate">{td.driver.team}</span>
                   </li>
                 ))}

@@ -40,7 +40,7 @@ export interface SimClassified {
 export interface Simulation {
   seed: string;
   rally: { stages: SimStage[]; classification: SimClassified[] };
-  team: { drivers: SimClassified[]; manufacturer_points: number; total: number };
+  team: { drivers: SimClassified[]; captain_id?: number; manufacturer_points: number; total: number };
   summary: {
     runs: number;
     avg_points: number;
@@ -54,6 +54,7 @@ export interface SimulateInput {
   rally_id: number;
   manufacturer_id: number;
   driver_ids: number[];
+  captain_id?: number;
 }
 
 export const simulate = async (data: SimulateInput): Promise<Simulation> => {

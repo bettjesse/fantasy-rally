@@ -9,6 +9,8 @@ interface TeamSummaryProps {
   budget: number;
   editable: boolean;
   warning?: string;
+  captainId: number | null;
+  onSetCaptain: (d: Driver) => void;
   onRemoveDriver: (d: Driver) => void;
   onRemoveManufacturer: () => void;
   children?: ReactNode;
@@ -22,6 +24,8 @@ const TeamSummary = ({
   budget,
   editable,
   warning,
+  captainId,
+  onSetCaptain,
   onRemoveDriver,
   onRemoveManufacturer,
   children,
@@ -76,6 +80,12 @@ const TeamSummary = ({
         <section className="flex flex-col">
           <h3 className="text-gray-400 text-xs uppercase tracking-wide mb-2">
             Drivers ({drivers.length}/{MAX_DRIVERS})
+            {editable && drivers.length > 0 && (
+              <span className="normal-case tracking-normal text-gray-500">
+                {' '}
+                · tap <span className="text-yellow-300 font-semibold">C</span> to pick your captain (double points)
+              </span>
+            )}
           </h3>
           <div className="flex-1 grid grid-cols-2 xl:grid-cols-4 gap-3">
             {drivers.map((d) => (
@@ -89,6 +99,9 @@ const TeamSummary = ({
                 actionAriaLabel={`Remove ${d.name}`}
                 removable
                 onAction={() => onRemoveDriver(d)}
+                captain={captainId === d.id}
+                onCaptain={editable ? () => onSetCaptain(d) : undefined}
+                captainAriaLabel={`Make ${d.name} captain`}
               />
             ))}
             {Array.from({ length: Math.max(0, MAX_DRIVERS - drivers.length) }, (_, i) => (
